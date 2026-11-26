@@ -5,7 +5,7 @@ import { command } from '../core/commands.js'
 import { openPop, closePop, field, textInput, inline, button, chips } from '../shell/pop.js'
 import { measureReadout, textWidth } from './size.js'
 
-const T = state.timer = { dur: 5 * 60e3, left: 5 * 60e3, end: 0, ...state.timer }   // end > 0 while running
+const T = state.timer = { dur: 5 * 60e3, left: 5 * 60e3, end: 0, ...state.timer }
 const left = () => T.end ? Math.max(0, T.end - Date.now()) : T.left
 const running = () => T.end > 0 && left() > 0
 function start() { if (left() === 0) T.left = T.dur; T.end = Date.now() + T.left; set() }
@@ -19,7 +19,6 @@ function addMinute() {
   T.dur = Math.max(T.dur, left()); set()
 }
 
-// the next time this clock time comes round
 function nextAt(h, m) {
   const t = new Date(); t.setHours(h, m, 0, 0)
   if (t <= Date.now()) t.setDate(t.getDate() + 1)
@@ -60,17 +59,15 @@ function beep() {
   } catch {}
 }
 
-// Set timer: minutes or a clock time; nothing starts until a choice is made here
 function buildSet() {
   const fmt = endFmt, done = f => { f(); closePop() }
   const minIn = textInput({ placeholder: 'e.g. 5 or 2:30', label: 'Minutes' })
   const untilIn = textInput({ placeholder: fmt.format(nextAt(16, 0)), label: 'Clock time' })
   const minChips = chips([1, 3, 5, 10, 15, 30].map(m => [m + '', m]), m => done(() => startFor(m * 60e3)))
-  // quick picks: the next four quarter hours at least five minutes away
   const q = 15 * 60e3, first = Math.ceil((Date.now() + 5 * 60e3) / q) * q
   const untilChips = chips([0, 1, 2, 3].map(i => [fmt.format(first + i * q), first + i * q]), t => done(() => until(new Date(t))))
   const note = el('span', 'field-note')
-  let last = 'min'   // the field typed in last decides what Start does
+  let last = 'min'
   const target = () => {
     if (last === 'min') { const ms = parseMinutes(minIn.value); return ms && { ms, end: Date.now() + ms } }
     const t = parseUntil(untilIn.value); return t && { ms: t - Date.now(), end: +t, at: t }
@@ -135,7 +132,7 @@ export default {
     sec.classList.toggle('warn', run && ms <= 60e3)
     text($('b-go'), run ? 'Pause' : 'Start')
     text(sub, done ? 'Time is up' : run ? 'running' : ms < T.dur ? 'paused' : `${Math.round(T.dur / 60e3)} min`)
-    text($('timer-end'), run ? `ends at ${endFmt.format(T.end)}` : ' ')   // keep the line so the layout stays put
+    text($('timer-end'), run ? `ends at ${endFmt.format(T.end)}` : '')
     if (done && beeped !== T.end) { beeped = T.end; if (S('timer').sound === 'on') beep() }
     return str.replace(/\d/g, '0')
   },

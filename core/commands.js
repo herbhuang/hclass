@@ -1,6 +1,5 @@
 import { ui } from './store.js'
 
-// Every user action: buttons ([data-cmd]), keys and key hints all come from this table.
 // In Present only commands marked `present` run; everything else would change the layout.
 const commands = {}
 export const command = (id, keys, run, present = false) => { commands[id] = { keys: [].concat(keys ?? []), run, present } }

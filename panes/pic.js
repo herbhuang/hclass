@@ -29,7 +29,6 @@ function loadPicture(file) {
   reader.readAsDataURL(file)
 }
 
-// as large as the panel allows, keeping its shape; the prompt follows the caption size
 function fit() {
   const pb = sec.querySelector('.pane-body'), img = $('pic')
   if (!pb.clientHeight) return

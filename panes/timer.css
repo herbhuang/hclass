@@ -1,4 +1,3 @@
-/* timer: digits, bar or ring */
 #ring { display: none; width: var(--ring-d, 300px); height: var(--ring-d, 300px); }
 #ring circle { fill: none; stroke-width: 7; }
 #ring .ring-track { stroke: var(--surface); }

@@ -1,9 +1,8 @@
-/* clock: digital or analog */
 #dial { display: none; width: var(--dial-d, 300px); height: var(--dial-d, 300px); }
 .pane[data-face="analog"] #dial { display: block; }
 .pane[data-face="analog"] #clock { display: none; }
 .pane[data-face="analog"] .caption { margin-top: calc(var(--dial-d, 300px) * 0.04); }
-.pane[data-date="off"] #date { display: none; }   /* no date: the time alone is centered */
+.pane[data-date="off"] #date { display: none; }
 #dial .face { fill: var(--raised); stroke: var(--strong); stroke-width: 1.5; }
 #dial .tick { stroke: var(--strong); stroke-width: 0.7; }
 #dial .tick.major { stroke-width: 2; }

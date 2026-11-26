@@ -4,7 +4,6 @@ import { command, hint } from '../core/commands.js'
 import { panes } from '../panes/index.js'
 import { TILES, setLayout, stackPanes } from './layout.js'
 
-// ---------- tabs: click shows / hides a panel, drag left or right changes the order ----------
 const tabsEl = document.querySelector('.tabs')
 for (const p of panes) {
   const tab = el('button', 'tab bar-btn')
@@ -42,7 +41,7 @@ tabsEl.addEventListener('pointerdown', e => {
     if (next !== tab.nextElementSibling) {
       const before = new Map(others.map(o => [o, o.offsetLeft]))
       tabsEl.insertBefore(tab, next)
-      for (const [o, x] of before) {   // slide the others from where they were
+      for (const [o, x] of before) {
         const dx = x - o.offsetLeft
         if (!dx) continue
         o.classList.remove('sliding'); o.style.transform = `translateX(${dx}px)`
@@ -56,7 +55,7 @@ tabsEl.addEventListener('pointerdown', e => {
     removeEventListener('pointermove', move); removeEventListener('pointerup', up); removeEventListener('pointercancel', up)
     if (!moved) return
     tab.classList.remove('dragging')
-    tab.classList.add('sliding'); tab.style.transform = ''   // settle into its slot
+    tab.classList.add('sliding'); tab.style.transform = ''
     tabDragged = true
     setTimeout(() => { tabDragged = false })   // no click came after all
     set({ order: [...tabsEl.querySelectorAll('.tab')].map(o => o.dataset.pane) })
@@ -65,7 +64,6 @@ tabsEl.addEventListener('pointerdown', e => {
 })
 
 // ---------- Free: click to free the panels; hold half a second to stack them ----------
-// The button fills from the top, slow-fast-slow; letting go early drains it gently; a full hold fills, stacks, then fades.
 const bFree = $('b-free'), HOLD = 500
 bFree.title = `Move and resize panels freely${hint('layout')}. Hold to stack them like a pile of windows${hint('stack')}`
 const easeInOut = t => t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2
@@ -95,8 +93,8 @@ bFree.addEventListener('pointerdown', e => {
     held = true
     stage.classList.add('stacking')
     stackPanes()
-    setTimeout(() => stage.classList.remove('stacking'), 350)   // the CSS glide takes .3s
-    setTimeout(() => tweenFill({ fill: 0, glow: 0 }, 450, easeOut), 160)   // hold full a beat, then fade
+    setTimeout(() => stage.classList.remove('stacking'), parseFloat(getComputedStyle(stage).getPropertyValue('--glide')) * 1000 + 50)
+    setTimeout(() => tweenFill({ fill: 0, glow: 0 }, 450, easeOut), 160)
   }, HOLD * (1 - fill))
 })
 for (const ev of ['pointerup', 'pointerleave', 'pointercancel']) bFree.addEventListener(ev, () => {
@@ -111,7 +109,6 @@ export function drawTaskbar() {
   bFree.setAttribute('aria-pressed', free)
   for (const n of $('tile-name').children) n.classList.toggle('on', n.dataset.tile === state.tile)
   $('b-tile').title = `Tile: ${TILES.find(t => t[0] === state.tile)[1]}. Click again for columns, rows or matrix${hint('tile')}`
-  // tabs in panel order, numbered for the 1–4 keys
   if ([...tabsEl.children].map(t => t.dataset.pane).join() !== state.order.join())
     for (const k of state.order) tabsEl.append(tabsEl.querySelector(`[data-pane="${k}"]`))
   ;[...tabsEl.children].forEach((t, i) => {

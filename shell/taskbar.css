@@ -1,4 +1,3 @@
-/* ---------- taskbar (bottom) ---------- */
 .taskbar {
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; height: var(--cell, var(--top-h));   /* one grid cell tall, over the grid */ display: flex; align-items: center; gap: 0.6rem; padding: 0 0.6rem;
   border-top: var(--split) solid var(--line-strong); background: var(--surface); transition: opacity .3s; user-select: none;
@@ -7,7 +6,6 @@
 .tabs, .tools { display: flex; align-self: stretch; }
 .tabs { position: relative; }
 .spacer { flex: 1 1 auto; }
-/* every taskbar button looks the same: flat text, a colored line on top when on */
 .bar-btn {
   position: relative; align-self: stretch; height: auto; padding: 0 1.1rem; border: 0; border-top: 3px solid transparent; background: none;
   color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; font-size: 0.85rem; font-weight: 600;
@@ -28,7 +26,6 @@
 .bar-sep { align-self: center; width: 1px; height: 1.2rem; margin: 0 0.3rem; background: var(--line); }
 .tab { --bar-band: var(--pane-band); width: 8rem; padding: 0; cursor: grab; touch-action: none; }
 .tab-num { margin-right: 0.5em; opacity: 0.6; }
-/* dragging a tab: it lifts and follows the pointer, the others slide out of the way */
 .tab.sliding { transition: transform .18s ease; }
 .tab.dragging { z-index: 2; cursor: grabbing; color: var(--strong); background: var(--raised); outline: 2px solid var(--bar-band); outline-offset: -2px; transition: none; }
 @media (max-width: 1100px) { .wordmark, .tab-num { display: none; } .tab { width: 5.5rem; } .bar-btn { padding: 0 0.7rem; } }

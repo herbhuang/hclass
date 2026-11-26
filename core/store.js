@@ -32,10 +32,8 @@ function save() {
   catch { saveFailed = true; try { localStorage.removeItem('hclockPic') } catch {} }
 }
 
-// runtime only, never saved
 export const ui = { presenting: false }
 
-// the one write path: change state, save it, draw it
 let draw = () => {}
 export const onDraw = fn => { draw = fn }
 export const redraw = () => draw()

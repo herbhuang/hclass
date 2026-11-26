@@ -9,7 +9,6 @@ if (state.layout !== 'free') state.layout = 'tile'
 if (!TILES.some(t => t[0] === state.tile)) state.tile = 'columns'
 state.rects ??= {}
 
-// the first panel in the order is in front
 function applyOrder() {
   state.order.forEach((k, i) => {
     const el = paneEl(k)
@@ -20,7 +19,6 @@ function applyOrder() {
 function bringToFront(k) { state.order = [k, ...state.order.filter(o => o !== k)]; applyOrder() }
 function placePane(el, r) { Object.assign(el.style, { left: r.x + '%', top: r.y + '%', width: r.w + '%', height: r.h + '%' }) }
 
-// a matrix's last panel stretches over any empty cells
 function applyTile() {
   const shown = state.order.filter(k => state.show[k]), n = shown.length
   stage.dataset.tile = state.tile
@@ -87,7 +85,6 @@ function gridLines() {
 }
 const lineX = (v, g) => clamp(Math.round(v / g.cx) * g.cx, 0, 100)
 const lineY = (v, g) => clamp(100 - Math.round((100 - v) / g.cy) * g.cy, g.top, 100)
-// any rect → every edge on a grid line, inside the stage, at least 3 cells each way
 function snapRect(r) {
   const g = gridLines(), minW = 3 * g.cx, minH = 3 * g.cy
   let L = lineX(r.x, g), R = lineX(r.x + r.w, g), T = lineY(r.y, g), B = lineY(r.y + r.h, g)
@@ -101,7 +98,6 @@ new ResizeObserver(() => {
     for (const p of panes) if (state.rects[p.id]) placePane(paneEl(p.id), state.rects[p.id] = snapRect(state.rects[p.id]))
 }).observe(stage)
 
-// ---------- moving: drag by the header, resize from any edge or corner ----------
 for (const p of panes) for (const dir of ['n', 's', 'e', 'w', 'ne', 'nw', 'se', 'sw']) {
   const h = Object.assign(document.createElement('span'), { className: 'rh', title: 'Drag to resize' })
   h.dataset.dir = dir

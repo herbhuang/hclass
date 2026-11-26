@@ -26,7 +26,6 @@ function buildPrefs() {
   font.setAttribute('list', 'font-list')
   font.oninput = () => { p.font = font.value.trim() || DEFAULT_FONT; set() }
 
-  // date: a pattern box, presets that fill it, and a live preview
   const dateIn = textInput({ value: p.date, placeholder: DATE_DEFAULT, label: 'Date pattern' })
   dateIn.title = 'LLLL / LL / L system date · YYYY year · MM month · MMM / MMMM month name · DD day · ddd / dddd weekday · WW ISO week · [text] as is'
   const preview = el('span', 'field-note'), presets = el('div', 'chips')

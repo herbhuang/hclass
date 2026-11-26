@@ -5,12 +5,12 @@
   --band-clock: #2a7f9e; --band-timer: #c4541b; --band-pic: #5f7a00; --band-notes: #7b3f9e; --band-warn: #a06f00; --band-done: #c0392b;
   --on-band: #fff;
   --float-shadow: 0 6px 24px rgba(0, 0, 0, 0.18);
-  --font: "Menlo", ui-monospace, monospace;   /* one font family for all text */
+  --font: "Menlo", ui-monospace, monospace;
   --top-h: 2.75rem;
   --head-h: 2.2rem;
   --ctl-h: 1.9rem;
   --pad: 0.9rem;
-  --split: 2px;   /* one border width for every window: panels, menus, taskbar */
+  --split: 2px;
 }
 
 * { box-sizing: border-box; }
@@ -18,7 +18,6 @@ html, body { margin: 0; height: 100%; }
 body { display: flex; flex-direction: column; background: var(--bg); color: var(--text); font: 14px/1.45 var(--font); overflow: hidden; }
 [hidden] { display: none !important; }
 
-/* ---------- controls (teemoo) ---------- */
 button, input { font: inherit; color: inherit; }
 button {
   height: var(--ctl-h); padding: 0 0.8em; border: 1px solid var(--line-strong); border-radius: 0;

@@ -1,6 +1,5 @@
 export const pad = n => String(n).padStart(2, '0')
 
-// date line: a typed pattern. LLLL / LL / L = the system's own full / long / short date · YYYY YY · MMMM MMM MM M · DD D · dddd ddd (weekday) · WW (ISO week) · [text] is kept as is
 export const DATE_PRESETS = [['System', 'LLLL'], ['ISO', 'YYYY-MM-DD'], ['ISO + day', 'YYYY-MM-DD ddd'], ['ISO week', 'YYYY-[W]WW'], ['Long', 'dddd, MMMM D'], ['Short', 'ddd, MMM D']]
 export const DATE_DEFAULT = 'dddd, MMMM D'
 const dayName = (d, o) => new Intl.DateTimeFormat(undefined, o).format(d)

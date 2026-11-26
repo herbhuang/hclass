@@ -1,11 +1,10 @@
 import { state, S } from '../core/store.js'
 import { fontStack } from '../core/theme.js'
 
-// A panel's text size: a pt value from its Style, or 0 for "Fit".
 export const sizePx = k => S(k).size ? +S(k).size * 4 / 3 : 0
 
 // Readouts (clock, timer): "Fit" gives every text readout one shared digit size, the largest all of them allow.
-const CAPTION = 0.2   // captions (date, end time) are 1/5 of the digit size
+const CAPTION = 0.2
 const ctx = document.createElement('canvas').getContext('2d')
 export const textWidth = str => { ctx.font = `700 100px ${fontStack(state.prefs.font)}`; return ctx.measureText(str).width }
 
@@ -15,7 +14,7 @@ export const textWidth = str => { ctx.font = `700 100px ${fontStack(state.prefs.
 export function measureReadout(k, { w, h }, mode, width, caption) {
   width = Math.max(width, 1)
   if (mode === 'text' || mode === 'bar') {
-    const below = (caption ? CAPTION * 1.2 + 0.15 : 0) + (mode === 'bar' ? 0.65 : 0)   // caption (+ bar) under the digits, in digit ems
+    const below = (caption ? CAPTION * 1.2 + 0.15 : 0) + (mode === 'bar' ? 0.65 : 0)
     const fit = Math.min(w * 100 / width, h / (1 + below))
     return { mode, fit, shared: sizePx(k) ? 0 : fit }
   }

@@ -1,23 +1,18 @@
-/* ---------- stage ---------- */
-/* Tile: panels share the screen (columns, rows or matrix) with a line between them */
 .stage { flex: 1 1 auto; min-height: 0; position: relative; display: grid; gap: var(--split); background: var(--line-strong); }
 .stage[data-tile="columns"] { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
 .stage[data-tile="rows"] { grid-auto-flow: row; grid-auto-rows: minmax(0, 1fr); }
-/* Free: drag panels on a square grid, cells about 50px */
-/* tiles stop at the taskbar, except in Present where they fill the screen */
 body:not(.present) .stage:not(.free) { margin-bottom: var(--cell, var(--top-h)); }
 .stage.free {
   display: block; background-color: var(--bg);
   background-image: linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px);
-  background-size: var(--cell, 3.333%) var(--cell, 3.333%);   /* square cells, about 50px */
+  background-size: var(--cell, 3.333%) var(--cell, 3.333%);
   background-position: left bottom;   /* rows line up with the taskbar's top edge */
 }
-.stage.stacking .pane { transition: left .3s ease, top .3s ease, width .3s ease, height .3s ease; }
-/* ---------- the panel component ---------- */
+.stage { --glide: .3s; }
+.stage.stacking .pane { transition: left var(--glide) ease, top var(--glide) ease, width var(--glide) ease, height var(--glide) ease; }
 .pane { --band: var(--pane-band); position: relative; display: flex; flex-direction: column; min-width: 0; min-height: 0; container-type: size; background: var(--bg); --body-pad: max(8px, 3cqmin); }   /* padding from the shorter side, so short wide panels keep their content */
 .stage.free .pane { position: absolute; border: var(--split) solid var(--line-strong); box-shadow: var(--float-shadow); }
 .stage.free .pane:hover, .stage.free .pane.moving { outline: 2px solid var(--band); outline-offset: -2px; }
-/* a moving panel lifts and follows the cursor; near a grid line it clicks onto it (magnet), and on release it lands on the grid */
 .stage.free .pane.moving { outline-width: 3px; box-shadow: 0 16px 44px rgba(0, 0, 0, 0.3); }   /* position is driven by a spring in JS */
 .stage.free .pane.moving .pane-head { cursor: grabbing; }
 
@@ -34,7 +29,6 @@ body:not(.present) .stage:not(.free) { margin-bottom: var(--cell, var(--top-h));
 @container (max-width: 400px) { .pane-tools .sep { display: none; } }
 @container (max-width: 400px) { .head-sub { display: none; } }
 
-/* Free: resize from any edge or corner; corners show square handles on hover */
 .rh { display: none; position: absolute; z-index: 5; }
 .stage.free .rh { display: block; }
 .rh[data-dir="n"], .rh[data-dir="s"] { left: 10px; right: 10px; height: 8px; cursor: ns-resize; }

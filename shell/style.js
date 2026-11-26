@@ -3,7 +3,6 @@ import { state, S, set } from '../core/store.js'
 import { panes, defaultStyle } from '../panes/index.js'
 import { openPop, closePop, field, textInput, inline, button, radios, alignField } from './pop.js'
 
-// each panel's Style: its own options, a text size, and its alignment (or the default from Preferences)
 function buildStyle(k) {
   const p = panes.find(x => x.id === k), form = p.options.map(([key, name, opts]) => radios(name, opts, S(k)[key], v => { S(k)[key] = v; set() }))
   if (p.sized) {

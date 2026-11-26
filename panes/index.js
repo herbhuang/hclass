@@ -15,7 +15,6 @@ export const paneEl = k => $('p-' + k)
 
 export const defaultStyle = p => ({ ...Object.fromEntries(p.options.map(([key, , opts]) => [key, opts[0][0]])), size: '', align: p.align ?? 'default' })
 
-// saved panel state: drop unknown panels and options, fill in new ones
 const ids = panes.map(p => p.id)
 state.style = Object.fromEntries(panes.map(p => {
   const def = defaultStyle(p), old = state.style?.[p.id] || {}

@@ -14,7 +14,6 @@ function fit() {
   t.style.paddingTop = ''
   if (fixed) t.style.fontSize = fixed + 'px'
   else fitSize(t)
-  // vertical alignment: push the text down by the spare height
   const v = alignOf('notes').split(' ')[0], cs = getComputedStyle(t), range = document.createRange()
   range.selectNodeContents(t)
   const spare = t.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - range.getBoundingClientRect().height

@@ -34,7 +34,6 @@ function draw() {
   pop.style.setProperty('--pop-band', `var(--band-${band})`)
   pop.replaceChildren(el('div', 'pop-title', title), box, row)
   pop.setAttribute('aria-label', title)
-  // under the panel's header, right-aligned to the panel; from the taskbar, just above it
   const pane = cur.anchor.closest('.pane'), w = pop.offsetWidth
   const right = (pane || cur.anchor).getBoundingClientRect().right
   const top = pane ? pane.querySelector('.pane-head').getBoundingClientRect().bottom : document.querySelector('.taskbar').getBoundingClientRect().top - pop.offsetHeight
@@ -43,7 +42,6 @@ function draw() {
   return focus
 }
 
-// ---------- controls ----------
 export function field(name, control) {
   const f = el('div', 'field')
   f.append(el('span', 'field-label', name), control)

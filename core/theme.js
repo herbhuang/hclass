@@ -1,6 +1,5 @@
 import { root } from './dom.js'
 
-// background, text, lines, and one band color per panel id
 const P = (bg, surface, raised, text, strong, muted, line, lineStrong, hover, tint, blue, red, clock, timer, pic, notes, warn, done, dark) =>
   ({ dark, vars: { bg, surface, raised, text, strong, muted, line, 'line-strong': lineStrong, hover, tint, blue, red,
     'band-clock': clock, 'band-timer': timer, 'band-pic': pic, 'band-notes': notes, 'band-warn': warn, 'band-done': done } })
