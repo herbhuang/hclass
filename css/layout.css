@@ -1,0 +1,118 @@
+/* ---------- taskbar (bottom) ---------- */
+.taskbar {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; height: var(--cell, var(--top-h));   /* one grid cell tall, over the grid */ display: flex; align-items: center; gap: 0.6rem; padding: 0 0.6rem;
+  border-top: var(--split) solid var(--line-strong); background: var(--surface); transition: opacity .3s; user-select: none;
+}
+.wordmark { font-weight: 800; font-size: 1.05rem; letter-spacing: 0.02em; color: var(--strong); padding: 0 0.6rem 0 0.4rem; }
+.tabs, .tools { display: flex; align-self: stretch; }
+.tabs { position: relative; }
+.spacer { flex: 1 1 auto; }
+/* every taskbar button looks the same: flat text, a colored line on top when on */
+.bar-btn {
+  position: relative; align-self: stretch; height: auto; padding: 0 1.1rem; border: 0; border-top: 3px solid transparent; background: none;
+  color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; font-size: 0.85rem; font-weight: 600;
+}
+.bar-btn:hover { background: none; color: var(--strong); }
+.bar-btn[aria-pressed="true"] { color: var(--strong); border-top-color: var(--bar-band, var(--blue)); }
+/* the tile pattern names share one cell, so the button keeps the width of the longest */
+.bar-btn .mode { display: inline-grid; justify-items: start; color: var(--muted); font-weight: 400; margin-left: 0.5em; }
+.bar-btn .mode > * { grid-area: 1 / 1; visibility: hidden; }
+.bar-btn .mode > .on { visibility: visible; }
+#b-tile { display: inline-flex; align-items: center; }
+/* holding Free: the whole button fills with blue from top to bottom, then the panels glide into a stack */
+#b-free { background: linear-gradient(var(--blue), var(--blue)) left top / 100% calc(var(--fill, 0) * 100%) no-repeat border-box,
+  linear-gradient(color-mix(in srgb, var(--tint) calc(var(--glow, 0) * 100%), transparent), color-mix(in srgb, var(--tint) calc(var(--glow, 0) * 100%), transparent)) border-box; }
+#b-free.full { color: #fff; }
+.stage.stacking .pane { transition: left .3s ease, top .3s ease, width .3s ease, height .3s ease; }
+.bar-btn.icon { padding: 0 0.85rem; }
+.bar-btn svg { display: block; width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.bar-sep { align-self: center; width: 1px; height: 1.2rem; margin: 0 0.3rem; background: var(--line); }
+.tab { width: 8rem; padding: 0; cursor: grab; touch-action: none; }
+.tab-num { margin-right: 0.5em; opacity: 0.6; }
+.tab[data-pane="clock"] { --bar-band: var(--band-clock); }
+.tab[data-pane="timer"] { --bar-band: var(--band-timer); }
+.tab[data-pane="pic"] { --bar-band: var(--band-pic); }
+.tab[data-pane="notes"] { --bar-band: var(--band-notes); }
+/* dragging a tab: it lifts and follows the pointer, the others slide out of the way */
+.tab.sliding { transition: transform .18s ease; }
+.tab.dragging { z-index: 2; cursor: grabbing; color: var(--strong); background: var(--raised); outline: 2px solid var(--bar-band); outline-offset: -2px; transition: none; }
+@media (max-width: 1100px) { .wordmark, .tab-num { display: none; } .tab { width: 5.5rem; } .bar-btn { padding: 0 0.7rem; } }
+
+/* ---------- stage ---------- */
+/* Tile: panels share the screen (columns, rows or matrix) with a line between them */
+.stage { flex: 1 1 auto; min-height: 0; position: relative; display: grid; gap: var(--split); background: var(--line-strong); }
+.stage[data-tile="columns"] { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+.stage[data-tile="rows"] { grid-auto-flow: row; grid-auto-rows: minmax(0, 1fr); }
+/* Free: drag panels on a 5% grid */
+/* tiles stop at the taskbar, except in Present where they fill the screen */
+body:not(.present) .stage:not(.free) { margin-bottom: var(--cell, var(--top-h)); }
+.stage.free {
+  display: block; background-color: var(--bg);
+  background-image: linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px);
+  background-size: var(--cell, 3.333%) var(--cell, 3.333%);   /* square cells, about 50px */
+  background-position: left bottom;   /* rows line up with the taskbar's top edge */
+}
+
+/* ---------- the panel component ---------- */
+.pane { position: relative; display: flex; flex-direction: column; min-width: 0; min-height: 0; container-type: size; background: var(--bg); --body-pad: max(8px, 3cqmin); }   /* padding from the shorter side, so short wide panels keep their content */
+#p-clock { --band: var(--band-clock); }
+#p-timer { --band: var(--band-timer); }
+#p-pic { --band: var(--band-pic); }
+#p-notes { --band: var(--band-notes); }
+#p-timer.warn { --band: var(--band-warn); }
+#p-timer.done { --band: var(--band-done); }
+.stage.free .pane { position: absolute; border: var(--split) solid var(--line-strong); box-shadow: var(--float-shadow); }
+.stage.free .pane:hover, .stage.free .pane.moving { outline: 2px solid var(--band); outline-offset: -2px; }
+/* a moving panel lifts and follows the cursor; near a grid line it clicks onto it (magnet), and on release it lands on the grid */
+:root { --snap: cubic-bezier(.3, 1.6, .5, 1); }   /* clicks overshoot a little and settle */
+.stage.free .pane.moving { outline-width: 3px; box-shadow: 0 16px 44px rgba(0, 0, 0, 0.3); }   /* position is driven by a spring in JS */
+.stage.free .pane.moving .pane-head { cursor: grabbing; }
+
+.pane-head {
+  flex: none; height: var(--head-h); display: flex; align-items: center; gap: 0.75rem; padding: 0 var(--pad);
+  background: var(--band); color: var(--on-band); transition: background-color .3s;
+  font-weight: 700; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.08em;
+}
+.stage.free .pane-head { cursor: move; }
+.head-sub { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 400; text-transform: none; letter-spacing: 0; opacity: 0.9; }
+.pane-tools { margin-left: auto; display: flex; align-items: center; gap: 0.6rem; transition: opacity .3s; }
+.pane-tools button { color: var(--on-band); text-transform: none; letter-spacing: 0; font-size: 0.85rem; }
+.pane-tools .sep { width: 1px; height: 1rem; background: color-mix(in srgb, var(--on-band) 45%, transparent); }
+@container (max-width: 400px) { .pane-tools .sep { display: none; } }
+@container (max-width: 400px) { .head-sub { display: none; } }
+
+/* Free: resize from any edge or corner; corners show square handles on hover */
+.rh { display: none; position: absolute; z-index: 5; }
+.stage.free .rh { display: block; }
+.rh[data-dir="n"], .rh[data-dir="s"] { left: 10px; right: 10px; height: 8px; cursor: ns-resize; }
+.rh[data-dir="e"], .rh[data-dir="w"] { top: 10px; bottom: 10px; width: 8px; cursor: ew-resize; }
+.rh[data-dir="n"] { top: -4px; } .rh[data-dir="s"] { bottom: -4px; }
+.rh[data-dir="e"] { right: -4px; } .rh[data-dir="w"] { left: -4px; }
+.rh[data-dir="ne"], .rh[data-dir="sw"] { cursor: nesw-resize; }
+.rh[data-dir="nw"], .rh[data-dir="se"] { cursor: nwse-resize; }
+.rh[data-dir="ne"], .rh[data-dir="nw"], .rh[data-dir="se"], .rh[data-dir="sw"] {
+  width: 12px; height: 12px; background: var(--raised); border: 2px solid var(--band); opacity: 0; transition: opacity .15s;
+}
+.rh[data-dir="ne"] { top: -6px; right: -6px; } .rh[data-dir="nw"] { top: -6px; left: -6px; }
+.rh[data-dir="se"] { bottom: -6px; right: -6px; } .rh[data-dir="sw"] { bottom: -6px; left: -6px; }
+.stage.free .pane:hover .rh, .stage.free .pane.moving .rh { opacity: 1; }
+
+/* body: the same padding on every side; the readout and its caption are placed as one block */
+.pane-body {
+  flex: 1 1 auto; min-height: 0; padding: var(--body-pad);
+  display: grid; grid-template-rows: 1fr auto auto 1fr; grid-template-columns: minmax(0, 1fr); justify-items: center; text-align: center;
+}
+.pane[data-align="start"] .pane-body { justify-items: start; text-align: left; }
+.pane[data-align="end"] .pane-body { justify-items: end; text-align: right; }
+.pane[data-valign="top"] .pane-body { grid-template-rows: 0 auto auto 1fr; }
+.pane[data-valign="bottom"] .pane-body { grid-template-rows: 1fr auto auto 0; }
+.main { grid-row: 2; display: grid; place-items: center; }
+.main > * { grid-area: 1 / 1; }
+.extras { grid-row: 3; align-self: start; justify-self: stretch; }
+
+.display { font-weight: 700; font-size: var(--display-px, 96px); line-height: 1; color: var(--strong); white-space: nowrap; font-variant-numeric: tabular-nums lining-nums; }
+.ampm { font-size: 0.32em; margin-left: 0.25em; letter-spacing: 0.04em; color: var(--muted); }
+.caption {
+  font-weight: 700; font-size: var(--caption-px, 20px); line-height: 1.2; color: var(--muted);
+  margin-top: calc(var(--display-px, 96px) * 0.15); min-height: 1.2em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}

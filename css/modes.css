@@ -1,0 +1,25 @@
+/* present: content only, nothing editable; "Content only" also drops titles and borders */
+body.present .rh, body.present .pane-tools { display: none !important; }   /* the taskbar stays in place; it shows only while the cursor moves */
+body.present .stage.free { background-image: none; }
+body.present .stage.free .pane { outline: none !important; }
+body.present .pane-head { cursor: default !important; }
+/* Present locks the layout: panel tabs, Tile and Free are hidden */
+body.present .tabs, body.present #b-tile, body.present #b-free, body.present #b-free + .bar-sep { display: none; }
+body.present #notes-text:empty::before { content: none; }
+body.present.clean .pane-head { display: none; }
+body.present.clean .stage { gap: 0; background: var(--bg); }
+body.present.clean .stage.free .pane { border: 0; box-shadow: none; }
+.toast {
+  position: fixed; left: 50%; bottom: calc(var(--cell, var(--top-h)) + 1rem); transform: translateX(-50%); z-index: 60; padding: 0.4rem 0.9rem;
+  background: var(--strong); color: var(--bg); font-weight: 700; font-size: 0.85rem; transition: opacity .6s;
+}
+.toast.fade { opacity: 0; }
+
+/* idle: hide controls and cursor, keep the layout still */
+body.idle { cursor: none; }
+body.idle .taskbar, body.idle .pane-tools, body.idle .rh { opacity: 0 !important; }
+/* while a panel is moved or resized the taskbar steps aside, so its lower edge shows down to the screen bottom */
+body.placing .taskbar { opacity: 0 !important; pointer-events: none; }
+body.idle .stage.free { background-image: none; }
+body.idle .stage.free .pane { outline: none; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }

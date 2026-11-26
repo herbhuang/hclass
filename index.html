@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>hclock</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23111'/%3E%3Ccircle cx='32' cy='32' r='18' fill='none' stroke='%23fff' stroke-width='6'/%3E%3Cpath d='M32 20v13h9' fill='none' stroke='%23fff' stroke-width='6'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/layout.css">
+<link rel="stylesheet" href="css/panes.css">
+<link rel="stylesheet" href="css/pop.css">
+<link rel="stylesheet" href="css/modes.css">
+<script type="module" src="js/main.js"></script>
+</head>
+<body>
+<main class="stage" id="stage">
+  <section class="pane" id="p-clock" data-pane="clock" aria-label="Clock">
+    <div class="pane-head">Clock <span class="head-sub" id="tz"></span>
+      <div class="pane-tools"><button class="link b-style" data-pane="clock">Style</button></div>
+    </div>
+    <div class="pane-body">
+      <div class="main">
+        <div class="display" id="clock"><span id="clock-digits"></span><span class="ampm" id="clock-ampm"></span></div>
+        <svg id="dial" viewBox="0 0 100 100" aria-hidden="true"></svg>
+      </div>
+      <div class="extras"><div class="caption" id="date"></div></div>
+    </div>
+  </section>
+
+  <section class="pane" id="p-timer" data-pane="timer" aria-label="Timer">
+    <div class="pane-head">Timer <span class="head-sub" id="timer-sub"></span>
+      <div class="pane-tools">
+        <button class="link" id="b-set" title="Set the timer: a number of minutes, or until a clock time (U)">Set</button>
+        <button class="link" id="b-add" title="Add one minute (+)">+1 min</button>
+        <span class="sep" aria-hidden="true"></span>
+        <button class="link" id="b-go" title="Start / pause (Space)">Start</button>
+        <button class="link" id="b-reset" title="Reset (R)">Reset</button>
+        <span class="sep" aria-hidden="true"></span>
+        <button class="link b-style" data-pane="timer">Style</button>
+      </div>
+    </div>
+    <div class="pane-body">
+      <div class="main">
+        <svg id="ring" viewBox="0 0 100 100" aria-hidden="true">
+          <circle class="ring-track" cx="50" cy="50" r="45"/>
+          <circle class="ring-fill" id="ring-fill" cx="50" cy="50" r="45" pathLength="1" stroke-dasharray="1" transform="rotate(-90 50 50)"/>
+        </svg>
+        <div class="display" id="timer" role="timer"></div>
+      </div>
+      <div class="extras">
+        <div class="track"><div id="track-fill"></div></div>
+        <div class="caption" id="timer-end"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="pane" id="p-pic" data-pane="pic" aria-label="Picture">
+    <div class="pane-head">Picture <span class="head-sub" id="pic-sub"></span>
+      <div class="pane-tools">
+        <button class="link" id="b-pick" title="Choose a picture file">Choose…</button>
+        <button class="link" id="b-clear" title="Remove the picture">Clear</button>
+        <button class="link b-style" data-pane="pic">Style</button>
+      </div>
+    </div>
+    <div class="pane-body">
+      <img id="pic" alt="" hidden>
+      <div class="pic-empty" id="pic-empty">Paste a picture with <kbd id="paste-key">Ctrl+V</kbd><br>or drop it here, or choose a file</div>
+    </div>
+    <input type="file" id="file" accept="image/*" hidden>
+  </section>
+
+  <section class="pane" id="p-notes" data-pane="notes" aria-label="Notes">
+    <div class="pane-head">Notes <span class="head-sub"></span>
+      <div class="pane-tools">
+        <button class="link" id="b-notes-clear" title="Erase all notes">Clear</button>
+        <button class="link b-style" data-pane="notes">Style</button>
+      </div>
+    </div>
+    <div class="pane-body">
+      <div id="notes-text" contenteditable="plaintext-only" spellcheck="false" aria-label="Notes" data-placeholder="Click and type notes for the class…"></div>
+    </div>
+  </section>
+</main>
+
+<footer class="taskbar">
+  <span class="wordmark">hclock</span>
+  <nav class="tabs" aria-label="Panels">
+    <button class="tab bar-btn" data-pane="clock" title="Click to show / hide the clock. Drag to reorder: left is in front."><span class="tab-num">1</span>Clock</button>
+    <button class="tab bar-btn" data-pane="timer" title="Click to show / hide the timer. Drag to reorder: left is in front."><span class="tab-num">2</span>Timer</button>
+    <button class="tab bar-btn" data-pane="pic" title="Click to show / hide the picture. Drag to reorder: left is in front."><span class="tab-num">3</span>Picture</button>
+    <button class="tab bar-btn" data-pane="notes" title="Click to show / hide the notes. Drag to reorder: left is in front."><span class="tab-num">4</span>Notes</button>
+  </nav>
+  <span class="spacer"></span>
+  <div class="tools">
+    <button class="bar-btn" id="b-tile" title="Tile the panels. Click again for columns, rows or matrix (T)">Tile<span class="mode" id="tile-name"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14"/><path d="M9 5v14M15 5v14"/></svg><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14"/><path d="M3 9.7h18M3 14.3h18"/></svg><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14"/><path d="M12 5v14M3 12h18"/></svg></span></button>
+    <button class="bar-btn" id="b-free" title="Move and resize panels freely (G). Hold to stack them like a pile of windows (S)">Free<span class="mode"><svg class="on" viewBox="0 0 24 24"><rect x="3" y="4" width="12" height="10"/><rect x="9" y="10" width="12" height="10"/></svg></span></button>
+    <span class="bar-sep" aria-hidden="true"></span>
+    <button class="bar-btn icon" id="b-prefs" title="Preferences: colors, font, alignment" aria-label="Preferences">
+      <svg viewBox="0 0 24 24"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></svg>
+    </button>
+    <button class="bar-btn icon" id="b-full" title="Full screen (F)" aria-label="Full screen">
+      <svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg>
+    </button>
+    <button class="bar-btn icon" id="b-present" title="Present: show only the content, nothing editable (P)" aria-label="Present">
+      <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="1"/><path d="M10 7.5v5l4.5-2.5z" fill="currentColor"/><path d="M12 16v4M8 20h8"/></svg>
+    </button>
+  </div>
+</footer>
+
+<div class="pop" id="pop" role="dialog" hidden></div>
+<div class="toast" id="toast" hidden></div>
+<datalist id="font-list">
+  <option value="Menlo"><option value="Helvetica Neue"><option value="Arial"><option value="Avenir Next"><option value="Futura">
+  <option value="Georgia"><option value="Times New Roman"><option value="Verdana"><option value="Courier New"><option value="SF Pro Rounded">
+</datalist>
+</body>
+</html>

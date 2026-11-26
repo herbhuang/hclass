@@ -1,0 +1,37 @@
+/* ---------- tokens: the palette (set from Preferences) and teemoo sizes ---------- */
+:root {
+  --bg: #fdf6e3; --surface: #f6efdc; --raised: #fffaf0; --text: #3d4f57; --strong: #1f2f36; --muted: #7d8d92;
+  --line: #d9d1bb; --line-strong: #93a1a1; --hover: #efe7d0; --tint: #e9e2cc; --blue: #1f6fb8; --red: #c0392b;
+  --band-clock: #2a7f9e; --band-timer: #c4541b; --band-pic: #5f7a00; --band-notes: #7b3f9e; --band-warn: #a06f00; --band-done: #c0392b;
+  --on-band: #fff;
+  --float-shadow: 0 6px 24px rgba(0, 0, 0, 0.18);
+  --font: "Menlo", ui-monospace, monospace;   /* one font family for all text */
+  --top-h: 2.75rem;
+  --head-h: 2.2rem;
+  --ctl-h: 1.9rem;
+  --pad: 0.9rem;
+  --split: 2px;   /* one border width for every window: panels, menus, taskbar */
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body { display: flex; flex-direction: column; background: var(--bg); color: var(--text); font: 14px/1.45 var(--font); overflow: hidden; }
+[hidden] { display: none !important; }
+
+/* ---------- controls (teemoo) ---------- */
+button, input { font: inherit; color: inherit; }
+button {
+  height: var(--ctl-h); padding: 0 0.8em; border: 1px solid var(--line-strong); border-radius: 0;
+  background: var(--raised); color: var(--strong); font-weight: 600; cursor: pointer; white-space: nowrap;
+}
+button:hover { background: var(--hover); }
+button.primary { background: var(--blue); border-color: var(--blue); color: #fff; }
+button.link {
+  height: auto; padding: 0.1em 0.3em; border: 0; background: none; color: var(--blue);
+  text-decoration: underline; text-decoration-color: transparent; text-underline-offset: 3px;
+}
+button.link:hover { background: none; text-decoration-color: currentColor; }
+input[type="text"] { min-height: var(--ctl-h); padding: 0.2em 0.5em; border: 1px solid var(--line); border-radius: 0; background: var(--raised); color: var(--strong); }
+input.invalid { outline: 2px solid var(--red); }
+:focus-visible, input:focus { outline: 2px solid var(--blue); outline-offset: -1px; }
+input[type="radio"] { accent-color: var(--blue); margin: 0 0.4em 0 0; }
