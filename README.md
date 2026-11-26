@@ -30,6 +30,7 @@ Any static host serves the repository root as is.
 
 - **GitHub Pages:** Settings → Pages → Deploy from a branch → `main` / root.
 - **Cloudflare Pages:** connect the repository, leave the build command empty, output directory `/`.
+- **Cloudflare Workers:** `wrangler.jsonc` serves the folder as static assets (`.assetsignore` keeps docs and tooling out). Connect the repository under Workers → Import a repository with no build command, or run `npx wrangler deploy`.
 
 ## Code
 

@@ -1,0 +1,12 @@
+.git
+.wrangler
+.claude
+.agents
+.specify
+.gitignore
+.assetsignore
+.DS_Store
+specs
+tools
+*.md
+wrangler.jsonc
