@@ -1,12 +1,15 @@
 import { $ } from '../core/dom.js'
-import { state, ui, save, set, alignOf } from '../core/store.js'
+import { state, ui, set, alignOf } from '../core/store.js'
 import { command } from '../core/commands.js'
 import { sizePx } from './size.js'
+
+state.note ??= ''
+let sec
 
 // Fit = largest size where every whole word fits; a pt size scrolls instead
 function fit() {
   const t = $('notes-text'), fixed = sizePx('notes')
-  $('p-notes').classList.toggle('fixed', !!fixed)
+  sec.classList.toggle('fixed', !!fixed)
   if (!t.clientHeight) return
   t.style.paddingTop = ''
   if (fixed) t.style.fontSize = fixed + 'px'
@@ -32,10 +35,13 @@ command('clear-notes', null, () => set({ note: '' }))
 
 export default {
   id: 'notes', name: 'Notes', shown: false, sized: true, align: 'top start', options: [],
-  tools: `<button class="link" id="b-notes-clear" data-cmd="clear-notes" title="Erase all notes">Clear</button>`,
+  tools: `<button class="link" data-cmd="clear-notes" title="Erase all notes">Clear</button>`,
   body: `<div id="notes-text" contenteditable="plaintext-only" spellcheck="false" aria-label="Notes" data-placeholder="Click and type notes for the class…"></div>`,
 
-  init() { $('notes-text').oninput = () => { state.note = $('notes-text').textContent; save(); fit() } },
+  init(el) {
+    sec = el
+    $('notes-text').oninput = () => set({ note: $('notes-text').textContent })
+  },
   render() {
     const t = $('notes-text')
     t.setAttribute('contenteditable', ui.presenting ? 'false' : 'plaintext-only')

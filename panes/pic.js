@@ -1,7 +1,10 @@
-import { $ } from '../core/dom.js'
+import { $, isTyping } from '../core/dom.js'
 import { state, ui, set, saveFailed } from '../core/store.js'
 import { command } from '../core/commands.js'
 
+state.pic ??= ''
+state.picName ??= ''
+let sec, sub
 const IS_MAC = /mac|iphone|ipad/i.test(navigator.userAgentData?.platform || navigator.platform || navigator.userAgent)
 
 // big pictures are scaled down so they fit in localStorage
@@ -28,9 +31,9 @@ function loadPicture(file) {
 
 // as large as the panel allows, keeping its shape; the prompt follows the caption size
 function fit() {
-  const pb = $('p-pic').querySelector('.pane-body'), img = $('pic')
+  const pb = sec.querySelector('.pane-body'), img = $('pic')
   if (!pb.clientHeight) return
-  $('p-pic').style.setProperty('--caption-px', Math.max(14, Math.min(pb.clientWidth, pb.clientHeight) * 0.045) + 'px')
+  sec.style.setProperty('--caption-px', Math.max(14, Math.min(pb.clientWidth, pb.clientHeight) * 0.045) + 'px')
   if (!img.naturalWidth || img.hidden) return
   const cs = getComputedStyle(pb), w = pb.clientWidth - parseFloat(cs.paddingLeft) * 2, h = pb.clientHeight - parseFloat(cs.paddingTop) * 2
   const k = Math.min(w / img.naturalWidth, h / img.naturalHeight)
@@ -41,26 +44,26 @@ function fit() {
 command('pick', null, () => $('file').click())
 command('clear-pic', null, () => set({ pic: '', picName: '' }))
 
-let sub
 export default {
   id: 'pic', name: 'Picture', shown: false, sized: false, options: [],
-  tools: `<button class="link" id="b-pick" data-cmd="pick" title="Choose a picture file">Choose…</button>
+  tools: `<button class="link" data-cmd="pick" title="Choose a picture file">Choose…</button>
     <button class="link" id="b-clear" data-cmd="clear-pic" title="Remove the picture">Clear</button>`,
   body: `<img id="pic" alt="" hidden>
     <div class="pic-empty" id="pic-empty">Paste a picture with <kbd>${IS_MAC ? '⌘V' : 'Ctrl+V'}</kbd><br>or drop it here, or choose a file</div>
     <input type="file" id="file" accept="image/*" hidden>`,
 
-  init(sec) {
+  init(el) {
+    sec = el
     sub = sec.querySelector('.head-sub')
     // small pictures (QR codes) are scaled up with sharp pixels
     $('pic').onload = () => { $('pic').classList.toggle('crisp', $('pic').naturalWidth < 800); fit() }
     $('file').onchange = () => { loadPicture($('file').files[0]); $('file').value = '' }
     addEventListener('paste', e => {
-      if (ui.presenting || e.target.isContentEditable || e.target.closest?.('input')) return
+      if (ui.presenting || isTyping(e.target)) return
       const file = [...(e.clipboardData?.files || [])].find(f => f.type.startsWith('image/'))
       if (file) { e.preventDefault(); loadPicture(file) }
     })
-    addEventListener('dragover', e => { e.preventDefault(); sec.classList.add('over') })
+    addEventListener('dragover', e => { e.preventDefault(); if (!ui.presenting) sec.classList.add('over') })
     addEventListener('dragleave', e => { if (!e.relatedTarget) sec.classList.remove('over') })
     addEventListener('drop', e => { e.preventDefault(); if (ui.presenting) return; sec.classList.remove('over'); loadPicture(e.dataTransfer?.files[0]) })
   },

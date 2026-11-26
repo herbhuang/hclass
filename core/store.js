@@ -6,7 +6,7 @@ import { DATE_DEFAULT } from './format.js'
 // Each feature fills in and validates its own part of `state` when it loads (layout, timer, panes).
 let saved = {}
 try { saved = JSON.parse(localStorage.hclockClass) || {} } catch {}
-export const state = { note: '', pic: '', picName: '', ...saved }
+export const state = { ...saved }
 for (const k of ['h12', 'sec', 'sound', 'showNote', 'view', 'dark']) delete state[k]
 try { state.pic = localStorage.hclockPic || state.pic } catch {}
 
@@ -24,7 +24,7 @@ state.prefs = {
 
 export let saveFailed = false
 let savedPic
-export function save() {
+function save() {
   try { localStorage.hclockClass = JSON.stringify({ ...state, pic: '' }) } catch {}
   if (state.pic === savedPic) return
   savedPic = state.pic

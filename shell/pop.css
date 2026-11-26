@@ -3,7 +3,7 @@
   position: fixed; z-index: 50; width: min(30rem, calc(100vw - 16px)); max-height: calc(100vh - var(--top-h) - 16px); overflow: auto;
   background: var(--raised); color: var(--text); border: var(--split) solid var(--line-strong); box-shadow: var(--float-shadow);
 }
-.pop-title { padding: 0.45rem var(--pad); background: var(--pop-band, var(--band-clock)); color: var(--on-band); font-size: 0.85rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; }
+.pop-title { padding: 0.45rem var(--pad); background: var(--pop-band); color: var(--on-band); font-size: 0.85rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; }
 .pop-form { padding: 0.7rem var(--pad); display: flex; flex-direction: column; gap: 0.55rem; }
 .field { display: grid; grid-template-columns: 7.5rem 1fr; align-items: baseline; gap: 0.8rem; }
 .field-label { color: var(--muted); font-size: 0.85rem; user-select: none; }

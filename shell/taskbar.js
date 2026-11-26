@@ -1,4 +1,4 @@
-import { $, stage } from '../core/dom.js'
+import { $, el, stage } from '../core/dom.js'
 import { state, set } from '../core/store.js'
 import { command, hint } from '../core/commands.js'
 import { panes } from '../panes/index.js'
@@ -6,6 +6,14 @@ import { TILES, setLayout, stackPanes } from './layout.js'
 
 // ---------- tabs: click shows / hides a panel, drag left or right changes the order ----------
 const tabsEl = document.querySelector('.tabs')
+for (const p of panes) {
+  const tab = el('button', 'tab bar-btn')
+  tab.dataset.pane = p.id
+  tab.title = `Click to show / hide the ${p.name.toLowerCase()}. Drag to reorder: left is in front.`
+  tab.style.setProperty('--pane-band', `var(--band-${p.id})`)
+  tab.append(el('span', 'tab-num'), p.name)
+  tabsEl.append(tab)
+}
 function togglePane(k) {
   const show = { ...state.show, [k]: !state.show[k] }
   if (Object.values(show).some(Boolean)) set({ show })
@@ -101,7 +109,13 @@ export function drawTaskbar() {
   const free = state.layout === 'free'
   $('b-tile').setAttribute('aria-pressed', !free)
   bFree.setAttribute('aria-pressed', free)
-  ;[...$('tile-name').children].forEach((n, i) => n.classList.toggle('on', TILES[i][0] === state.tile))
+  for (const n of $('tile-name').children) n.classList.toggle('on', n.dataset.tile === state.tile)
   $('b-tile').title = `Tile: ${TILES.find(t => t[0] === state.tile)[1]}. Click again for columns, rows or matrix${hint('tile')}`
-  for (const t of tabsEl.children) t.setAttribute('aria-pressed', !!state.show[t.dataset.pane])
+  // tabs in panel order, numbered for the 1–4 keys
+  if ([...tabsEl.children].map(t => t.dataset.pane).join() !== state.order.join())
+    for (const k of state.order) tabsEl.append(tabsEl.querySelector(`[data-pane="${k}"]`))
+  ;[...tabsEl.children].forEach((t, i) => {
+    t.querySelector('.tab-num').textContent = i + 1
+    t.setAttribute('aria-pressed', !!state.show[t.dataset.pane])
+  })
 }

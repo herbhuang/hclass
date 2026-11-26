@@ -20,6 +20,7 @@ export function present(on) {
   if (on) { document.body.classList.add('idle'); toast('Present · P or Esc to exit'); if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {}) }   // taskbar hidden until the cursor moves
   else { $('toast').classList.add('fade'); if (document.fullscreenElement) document.exitFullscreen().catch(() => {}) }
   redraw()
+  if (!on) wake()
 }
 const fullscreen = () => document.fullscreenElement ? document.exitFullscreen().catch(() => {}) : document.documentElement.requestFullscreen?.().catch(() => {})
 document.addEventListener('fullscreenchange', () => {
@@ -31,6 +32,8 @@ command('fullscreen', 'f', fullscreen, true)
 
 export const drawPresent = () => document.body.classList.toggle('clean', state.prefs.frame === 'clean')
 
-// hide the cursor and controls after a few idle seconds, sooner in Present
-export const wake = () => { document.body.classList.remove('idle'); clearTimeout(idleTimer); idleTimer = setTimeout(() => document.body.classList.add('idle'), ui.presenting ? 1500 : 4000) }
-for (const ev of ['pointermove', 'pointerdown', 'keydown']) addEventListener(ev, wake)
+// hide the cursor and controls after a few idle seconds, sooner in Present.
+// Capture phase: runs before any handler, so Present can hide the taskbar right after the key that started it.
+const wake = () => { document.body.classList.remove('idle'); clearTimeout(idleTimer); idleTimer = setTimeout(() => document.body.classList.add('idle'), ui.presenting ? 1500 : 4000) }
+for (const ev of ['pointermove', 'pointerdown', 'keydown']) addEventListener(ev, wake, true)
+wake()

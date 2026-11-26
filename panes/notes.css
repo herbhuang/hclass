@@ -6,3 +6,4 @@
 }
 #p-notes.fixed #notes-text { overflow: auto; overflow-wrap: anywhere; }
 #notes-text:empty::before { content: attr(data-placeholder); color: var(--muted); font-weight: 400; }
+body.present #notes-text:empty::before { content: none; }

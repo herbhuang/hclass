@@ -18,6 +18,7 @@ export function closePop() {
   if (!cur) return
   cur.anchor.setAttribute('aria-pressed', false)
   cur = null
+  if (pop.contains(document.activeElement)) document.activeElement.blur()
   pop.hidden = true
 }
 export function refreshPop() {

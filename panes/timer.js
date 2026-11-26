@@ -3,7 +3,7 @@ import { state, S, set } from '../core/store.js'
 import { pad, hm } from '../core/format.js'
 import { command } from '../core/commands.js'
 import { openPop, closePop, field, textInput, inline, button, chips } from '../shell/pop.js'
-import { measureReadout, fitReadout, textWidth } from './size.js'
+import { measureReadout, textWidth } from './size.js'
 
 const T = state.timer = { dur: 5 * 60e3, left: 5 * 60e3, end: 0, ...state.timer }   // end > 0 while running
 const left = () => T.end ? Math.max(0, T.end - Date.now()) : T.left
@@ -99,7 +99,7 @@ command('reset', 'r', reset, true)
 command('add', ['+', '='], addMinute, true)
 command('set', 'u', () => openPop('set', $('b-set'), buildSet))
 
-let endFmt, sub, beeped = 0
+let endFmt, sec, sub, beeped = 0
 export default {
   id: 'timer', name: 'Timer', shown: true, sized: true,
   options: [
@@ -107,10 +107,10 @@ export default {
     ['sound', 'Sound', [['on', 'On'], ['off', 'Off']]],
   ],
   tools: `<button class="link" id="b-set" data-cmd="set" title="Set the timer: a number of minutes, or until a clock time">Set</button>
-    <button class="link" id="b-add" data-cmd="add" title="Add one minute">+1 min</button>
+    <button class="link" data-cmd="add" title="Add one minute">+1 min</button>
     <span class="sep" aria-hidden="true"></span>
     <button class="link" id="b-go" data-cmd="go" title="Start / pause">Start</button>
-    <button class="link" id="b-reset" data-cmd="reset" title="Reset">Reset</button>
+    <button class="link" data-cmd="reset" title="Reset">Reset</button>
     <span class="sep" aria-hidden="true"></span>`,
   body: `<div class="main">
       <svg id="ring" viewBox="0 0 100 100" aria-hidden="true">
@@ -124,15 +124,15 @@ export default {
       <div class="caption" id="timer-end"></div>
     </div>`,
 
-  init(sec) { sub = sec.querySelector('.head-sub') },
+  init(el) { sec = el; sub = sec.querySelector('.head-sub') },
   render() { endFmt = hm(state.prefs.hours) },
   tick() {
     const ms = left(), done = T.end > 0 && ms === 0, run = running(), frac = T.dur ? ms / T.dur : 0, str = fmtLeft(ms)
     text($('timer'), str)
     $('track-fill').style.transform = `scaleX(${frac})`
     $('ring-fill').style.strokeDashoffset = 1 - frac
-    $('p-timer').classList.toggle('done', done)
-    $('p-timer').classList.toggle('warn', run && ms <= 60e3)
+    sec.classList.toggle('done', done)
+    sec.classList.toggle('warn', run && ms <= 60e3)
     text($('b-go'), run ? 'Pause' : 'Start')
     text(sub, done ? 'Time is up' : run ? 'running' : ms < T.dur ? 'paused' : `${Math.round(T.dur / 60e3)} min`)
     text($('timer-end'), run ? `ends at ${endFmt.format(T.end)}` : ' ')   // keep the line so the layout stays put
@@ -143,5 +143,4 @@ export default {
     const d = S('timer').display
     return measureReadout('timer', box, d === 'ring' ? 'ring' : d === 'bar' ? 'bar' : 'text', textWidth($('timer').textContent.replace(/\d/g, '0')), true)
   },
-  fit: (m, shared) => fitReadout('timer', m, shared),
 }

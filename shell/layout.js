@@ -1,5 +1,5 @@
 import { stage, root } from '../core/dom.js'
-import { state, ui, save, set } from '../core/store.js'
+import { state, ui, set } from '../core/store.js'
 import { command } from '../core/commands.js'
 import { panes, paneEl } from '../panes/index.js'
 
@@ -9,13 +9,9 @@ if (state.layout !== 'free') state.layout = 'tile'
 if (!TILES.some(t => t[0] === state.tile)) state.tile = 'columns'
 state.rects ??= {}
 
-const tabsEl = document.querySelector('.tabs')
+// the first panel in the order is in front
 function applyOrder() {
-  const sameOrder = [...tabsEl.children].map(t => t.dataset.pane).join() === state.order.join()
   state.order.forEach((k, i) => {
-    const tab = tabsEl.querySelector(`[data-pane="${k}"]`)
-    if (!sameOrder) tabsEl.append(tab)
-    tab.querySelector('.tab-num').textContent = i + 1
     const el = paneEl(k)
     el.style.order = i
     el.style.zIndex = state.layout === 'free' ? panes.length - i : ''
@@ -77,7 +73,12 @@ command('layout', 'g', () => setLayout(state.layout === 'free' ? 'tile' : 'free'
 command('stack', 's', stackPanes)
 
 // ---------- the grid: square cells about 50px, rows counted from the bottom (where the taskbar is) ----------
-let GRID = 30
+let GRID
+function sizeGrid() {
+  GRID = Math.max(16, Math.round(stage.clientWidth / 50))
+  root.style.setProperty('--cell', stage.clientWidth / GRID + 'px')
+}
+sizeGrid()
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v))
 // in % of the stage; the top row may be a partial cell, so the highest line is "top", not 0
 function gridLines() {
@@ -95,8 +96,7 @@ function snapRect(r) {
   return { x: L, y: T, w: R - L, h: B - T }
 }
 new ResizeObserver(() => {
-  GRID = Math.max(16, Math.round(stage.clientWidth / 50))
-  root.style.setProperty('--cell', stage.clientWidth / GRID + 'px')
+  sizeGrid()
   if (state.layout === 'free' && !document.querySelector('.pane.moving'))
     for (const p of panes) if (state.rects[p.id]) placePane(paneEl(p.id), state.rects[p.id] = snapRect(state.rects[p.id]))
 }).observe(stage)
@@ -165,6 +165,6 @@ stage.addEventListener('pointerdown', e => {
     pane.classList.remove('moving')
     place(lastEv)
     document.body.classList.remove('placing')
-    save()
+    set()
   }
 })

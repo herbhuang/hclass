@@ -6,7 +6,7 @@ const commands = {}
 export const command = (id, keys, run, present = false) => { commands[id] = { keys: [].concat(keys ?? []), run, present } }
 
 const runnable = id => commands[id] && (!ui.presenting || commands[id].present)
-export const run = id => { if (runnable(id)) commands[id].run() }
+const run = id => { if (runnable(id)) commands[id].run() }
 export const hint = id => { const k = commands[id].keys[0]; return k ? ` (${k === ' ' ? 'Space' : k.toUpperCase()})` : '' }
 
 export function onKey(e) {

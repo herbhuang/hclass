@@ -9,6 +9,8 @@ const CAPTION = 0.2   // captions (date, end time) are 1/5 of the digit size
 const ctx = document.createElement('canvas').getContext('2d')
 export const textWidth = str => { ctx.font = `700 100px ${fontStack(state.prefs.font)}`; return ctx.measureText(str).width }
 
+// The ratios below mirror the CSS: .caption (line-height 1.2, margin .15em), .track (.5em + .15em),
+// the ring / dial caption gap (.04 D) and .ampm (.32em, .25em margin).
 // mode: text | bar | ring | dial. width = the readout's width at 100px, digits counted as "0" (tabular).
 export function measureReadout(k, { w, h }, mode, width, caption) {
   width = Math.max(width, 1)
@@ -22,8 +24,8 @@ export function measureReadout(k, { w, h }, mode, width, caption) {
   return { mode, D, h, fit: Math.min(0.62 * D * 100 / width, 0.3 * D) }
 }
 
-export function fitReadout(k, m, shared) {
-  const st = document.getElementById('p-' + k).style, fixed = sizePx(k)
+export function fitReadout(sec, m, shared) {
+  const st = sec.style, fixed = sizePx(sec.dataset.pane)
   if (m.mode === 'text' || m.mode === 'bar') {
     const px = fixed || shared || m.fit
     st.setProperty('--display-px', px + 'px')

@@ -3,7 +3,7 @@
 .stage { flex: 1 1 auto; min-height: 0; position: relative; display: grid; gap: var(--split); background: var(--line-strong); }
 .stage[data-tile="columns"] { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
 .stage[data-tile="rows"] { grid-auto-flow: row; grid-auto-rows: minmax(0, 1fr); }
-/* Free: drag panels on a 5% grid */
+/* Free: drag panels on a square grid, cells about 50px */
 /* tiles stop at the taskbar, except in Present where they fill the screen */
 body:not(.present) .stage:not(.free) { margin-bottom: var(--cell, var(--top-h)); }
 .stage.free {

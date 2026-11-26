@@ -1,7 +1,7 @@
 import { $, text } from '../core/dom.js'
 import { state, S } from '../core/store.js'
 import { fmtDate, hourOpts } from '../core/format.js'
-import { measureReadout, fitReadout, textWidth } from './size.js'
+import { measureReadout, textWidth } from './size.js'
 
 let timeFmt
 
@@ -58,5 +58,4 @@ export default {
     const width = textWidth($('clock-digits').textContent.replace(/\d/g, '0')) + (ampm ? 0.32 * textWidth(ampm) + 25 : 0)
     return measureReadout('clock', box, S('clock').face === 'analog' ? 'dial' : 'text', width, S('clock').date !== 'off')
   },
-  fit: (m, shared) => fitReadout('clock', m, shared),
 }

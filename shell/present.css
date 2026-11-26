@@ -5,7 +5,6 @@ body.present .stage.free .pane { outline: none !important; }
 body.present .pane-head { cursor: default !important; }
 /* Present locks the layout: panel tabs, Tile and Free are hidden */
 body.present .tabs, body.present #b-tile, body.present #b-free, body.present #b-free + .bar-sep { display: none; }
-body.present #notes-text:empty::before { content: none; }
 body.present.clean .pane-head { display: none; }
 body.present.clean .stage { gap: 0; background: var(--bg); }
 body.present.clean .stage.free .pane { border: 0; box-shadow: none; }
