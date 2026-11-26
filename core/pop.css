@@ -1,5 +1,5 @@
 .pop {
-  position: fixed; z-index: 50; width: min(30rem, calc(100vw - 16px)); max-height: calc(100vh - var(--top-h) - 16px); overflow: auto;
+  position: fixed; z-index: 50; width: min(30rem, calc(100vw - 16px)); max-height: calc(100vh - var(--cell, var(--bar-h)) - 16px); overflow: auto;
   background: var(--raised); color: var(--text); border: var(--split) solid var(--line-strong); box-shadow: var(--float-shadow);
 }
 .pop-title { padding: 0.45rem var(--pad); background: var(--pop-band); color: var(--on-band); font-size: 0.85rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; }

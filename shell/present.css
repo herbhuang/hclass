@@ -7,7 +7,7 @@ body.present.clean .pane-head { display: none; }
 body.present.clean .stage { gap: 0; background: var(--bg); }
 body.present.clean .stage.free .pane { border: 0; box-shadow: none; }
 .toast {
-  position: fixed; left: 50%; bottom: calc(var(--cell, var(--top-h)) + 1rem); transform: translateX(-50%); z-index: 60; padding: 0.4rem 0.9rem;
+  position: fixed; left: 50%; bottom: calc(var(--cell, var(--bar-h)) + 1rem); transform: translateX(-50%); z-index: 60; padding: 0.4rem 0.9rem;
   background: var(--strong); color: var(--bg); font-weight: 700; font-size: 0.85rem; transition: opacity .6s;
 }
 .toast.fade { opacity: 0; }

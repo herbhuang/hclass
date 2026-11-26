@@ -1,7 +1,8 @@
 import { stage, el } from '../core/dom.js'
 import { state, S, set } from '../core/store.js'
 import { panes, defaultStyle } from '../panes/index.js'
-import { openPop, closePop, field, textInput, inline, button, radios, alignField } from './pop.js'
+import { validSize } from '../panes/size.js'
+import { openPop, closePop, field, textInput, inline, button, radios, alignField } from '../core/pop.js'
 
 function buildStyle(k) {
   const p = panes.find(x => x.id === k), form = p.options.map(([key, name, opts]) => radios(name, opts, S(k)[key], v => { S(k)[key] = v; set() }))
@@ -9,7 +10,7 @@ function buildStyle(k) {
     const size = textInput({ value: S(k).size, placeholder: 'Fit', label: 'Font size in points', inputMode: 'decimal' })
     size.oninput = () => {
       const v = size.value.trim().replace(/\s*pt$/i, '')
-      const ok = v === '' || (/^\d+(\.\d+)?$/.test(v) && +v >= 6 && +v <= 900)
+      const ok = validSize(v)
       size.classList.toggle('invalid', !ok)
       if (ok) { S(k).size = v; set() }
     }

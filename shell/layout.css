@@ -1,7 +1,7 @@
 .stage { flex: 1 1 auto; min-height: 0; position: relative; display: grid; gap: var(--split); background: var(--line-strong); }
 .stage[data-tile="columns"] { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
 .stage[data-tile="rows"] { grid-auto-flow: row; grid-auto-rows: minmax(0, 1fr); }
-body:not(.present) .stage:not(.free) { margin-bottom: var(--cell, var(--top-h)); }
+body:not(.present) .stage:not(.free) { margin-bottom: var(--cell, var(--bar-h)); }
 .stage.free {
   display: block; background-color: var(--bg);
   background-image: linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px);
@@ -62,8 +62,7 @@ body:not(.present) .stage:not(.free) { margin-bottom: var(--cell, var(--top-h));
   font-weight: 700; font-size: var(--caption-px, 20px); line-height: 1.2; color: var(--muted);
   margin-top: calc(var(--display-px, 96px) * 0.15); min-height: 1.2em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
-/* while a panel is moved or resized the taskbar steps aside, so its lower edge shows down to the screen bottom */
-body.placing .taskbar { opacity: 0 !important; pointer-events: none; }
+body.placing .taskbar { opacity: 0; pointer-events: none; }
 
 .welcome { display: grid; place-content: center; gap: 0.6rem; padding: var(--pad); background: var(--bg); text-align: center; }
 .stage:has(> .pane:not([hidden])) > .welcome { display: none; }

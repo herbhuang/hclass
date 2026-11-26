@@ -1,5 +1,5 @@
-import { $, el } from '../core/dom.js'
-import { VALIGN, HALIGN, alignName } from '../core/align.js'
+import { $, el } from './dom.js'
+import { VALIGN, HALIGN, alignName } from './align.js'
 
 // One popover at a time. `build()` returns { title, band, form, foot, focus? }; it is built again after
 // every draw so it shows the current state, except while the user is typing in one of its fields.

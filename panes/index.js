@@ -1,13 +1,13 @@
 import { $, el, stage } from '../core/dom.js'
 import { state, S, alignOf } from '../core/store.js'
 import { migrateAlign } from '../core/align.js'
-import { fitReadout } from './size.js'
+import { fitReadout, validSize, contentBox } from './size.js'
 import clock from './clock.js'
 import timer from './timer.js'
 import pic from './pic.js'
 import notes from './notes.js'
 
-// A panel is { id, name, shown, options, sized, align?, tools?, body, init?, render?, tick?, measure?, fit? }.
+// A panel is { id, name, options, sized, align?, tools?, body, init?, render?, tick?, measure?, fit? }.
 // tick() returns the readout's shape (digits as 0); a new shape refits. Readouts implement measure(box) and are
 // sized together (one shared digit size); other panels size themselves in fit(). This list is the default order.
 export const panes = [clock, timer, pic, notes]
@@ -20,10 +20,10 @@ state.style = Object.fromEntries(panes.map(p => {
   const def = defaultStyle(p), old = state.style?.[p.id] || {}
   const s = Object.fromEntries(Object.keys(def).map(key => [key, old[key] ?? def[key]]))
   if (s.align !== 'default') s.align = migrateAlign(s.align, def.align.split(' ')[0] === 'top' ? 'top' : 'middle') || 'default'
-  if (!/^\d+(\.\d+)?$/.test(String(s.size))) s.size = ''
+  if (!validSize(String(s.size))) s.size = ''
   return [p.id, s]
 }))
-state.show = Object.fromEntries(panes.map(p => [p.id, state.show?.[p.id] ?? p.shown]))
+state.show = Object.fromEntries(panes.map(p => [p.id, !!state.show?.[p.id]]))
 state.order = [...new Set([...(Array.isArray(state.order) ? state.order : []).filter(k => ids.includes(k)), ...ids])]
 
 for (const p of panes) {
@@ -53,9 +53,7 @@ export function fitPanes() {
     if (!p.measure) { p.fit?.(); continue }
     const body = paneEl(p.id).querySelector('.pane-body')
     if (!body.clientHeight) continue
-    const cs = getComputedStyle(body)
-    const box = { w: body.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight), h: body.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) }
-    readouts.push([body.parentElement, p.measure(box)])
+    readouts.push([body.parentElement, p.measure(contentBox(body))])
   }
   const fits = readouts.map(([, m]) => m.shared).filter(Boolean)
   const shared = fits.length ? Math.min(...fits) : 0

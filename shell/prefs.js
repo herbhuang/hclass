@@ -1,10 +1,10 @@
 import { $, el } from '../core/dom.js'
-import { state, set, defaultPrefs } from '../core/store.js'
+import { state, set, defaultPrefs, HOURS, FRAMES } from '../core/store.js'
 import { PALETTES, DEFAULT_FONT } from '../core/theme.js'
 import { DATE_PRESETS, DATE_DEFAULT, fmtDate, hm } from '../core/format.js'
 import { command } from '../core/commands.js'
 import { panes } from '../panes/index.js'
-import { openPop, closePop, field, textInput, inline, button, radios, alignField } from './pop.js'
+import { openPop, closePop, field, textInput, inline, button, radios, alignField } from '../core/pop.js'
 
 const FONTS = ['Menlo', 'Helvetica Neue', 'Arial', 'Avenir Next', 'Futura', 'Georgia', 'Times New Roman', 'Verdana', 'Courier New', 'SF Pro Rounded']
 const fontList = el('datalist')
@@ -46,10 +46,10 @@ function buildPrefs() {
     form: [
       radios('Colors', Object.entries(PALETTES).map(([id, pal]) => [id, pal.name, swatch(pal)]), p.palette, v => { p.palette = v; set() }, true),
       field('Font family', inline(true, font)),
-      radios('Time', [['system', `System (${hm('system').format(now)})`], ['24', hm('24').format(now)], ['12', hm('12').format(now)]], p.hours, v => { p.hours = v; set() }),
+      radios('Time', HOURS.map(h => [h, h === 'system' ? `System (${hm(h).format(now)})` : hm(h).format(now)]), p.hours, v => { p.hours = v; set() }),
       field('Date', inline(true, dateIn)), field('', presets), field('', preview),
       alignField(p.align, null, v => { p.align = v; set() }),
-      radios('Present mode', [['clean', 'Content'], ['framed', 'Widget']], p.frame, v => { p.frame = v; set() }),
+      radios('Present mode', FRAMES, p.frame, v => { p.frame = v; set() }),
     ],
     foot: [button('Reset', () => set({ prefs: defaultPrefs() })), button('Done', closePop, 'primary')],
   }

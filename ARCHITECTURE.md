@@ -1,15 +1,16 @@
 # Architecture
 
-Native ES modules and plain CSS, served as static files. `index.html` holds the taskbar and welcome markup and loads `main.js`; everything else is built from the modules. `index.html` also lists every module as `modulepreload`, so the browser fetches them all at once instead of one import level at a time; keep that list complete.
+Native ES modules and plain CSS, served as static files. `index.html` holds the taskbar and welcome markup and loads `main.js`; everything else is built from the modules. `index.html` also lists every module as `modulepreload`, so the browser fetches them all at once instead of one import level at a time; keep that list complete (`python3 tools/dsm.py` checks it).
 
 ```
-core/    stable building blocks, no knowledge of panels or UI
+core/    stable building blocks shared by panels and shell
   dom.js        $, el, text, isTyping, stage
   format.js     dates, hours, pad
   align.js      the 9 alignment positions
   theme.js      palettes, fonts, applyTheme()
   store.js      saved state, prefs + migrations, set(), ui flags
   commands.js   one table: buttons [data-cmd], keys, key hints, Present lock
+  pop.js        the popover and its form controls (+ pop.css)
   base.css      tokens, reset, controls
 panes/   one file per panel (+ its CSS)
   clock.js  timer.js  pic.js  notes.js
@@ -18,7 +19,6 @@ panes/   one file per panel (+ its CSS)
 shell/   everything around the panels
   layout.js     Tile and Free: order, grid, snapping, drag / resize
   taskbar.js    tabs (show / hide, reorder) and the Tile / Free buttons
-  pop.js        the popover and its form controls
   prefs.js      Preferences popover
   style.js      each panel's Style popover
   present.js    Present mode, full screen, idle hiding
@@ -29,11 +29,11 @@ main.js  wiring: buttons, keyboard, first draw, the 200 ms tick
 
 ## Rules
 
-1. **Imports point down only.** `core` ← `panes` / `shell` ← `main`. Nothing imports `shell/view.js` except `main.js`; the store reaches it through `onDraw`. The module graph has no cycles (see the matrix below).
+1. **Imports point down only.** `core` ← `panes` / `shell` ← `main`. Panels import only `core/` and `panes/size.js`. Nothing imports `shell/view.js` except `main.js`; the store reaches it through `onDraw`. The module graph has no cycles (see the matrix below).
 2. **One write path.** Change state, then `set(patch?)` saves and redraws. Draw functions read state; they never save.
 3. **Each feature owns its part of the saved state** and fills in / validates it when it loads: prefs in `store.js`, layout in `layout.js`, timer in `timer.js`, notes and picture in their panels, per-panel style / visibility / order in `panes/index.js`.
 4. **Every user action is a command** (`command(id, key, run, allowedInPresent)`). Buttons use `data-cmd="id"`; their titles get the key hint automatically. In Present only commands marked for it run; pointer edits (drag, paste, drop) check `ui.presenting`, and the tabs, Tile, Free and Style controls are hidden by `shell/present.css`.
-5. **A panel is one module** exporting `{ id, name, shown, sized, options, align?, tools?, body, init?, render?, tick?, measure?, fit? }`. CSS lives next to it.
+5. **A panel is one module** exporting `{ id, name, sized, options, align?, tools?, body, init?, render?, tick?, measure?, fit? }`. CSS lives next to it.
 
 ### Add a panel
 
@@ -49,30 +49,32 @@ The tab, the Style popover, the 1–9 key, the saved state and the palette swatc
 
 ## Design Structure Matrix
 
+Regenerate with `python3 tools/dsm.py`; it exits with an error on an import cycle or a module missing from the preload list.
+
 Rows depend on (import) the columns marked `x`. Everything sits below the diagonal: no module depends on one above it, so there are no cycles and each layer can change without touching the ones below.
 
 | | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 19 | 20 |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 1 `core/dom` | ■ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 1 `core/align` | ■ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | 2 `core/format` |  | ■ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| 3 `core/align` |  |  | ■ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| 4 `core/theme` | x |  |  | ■ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| 5 `core/store` |  | x | x | x | ■ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 3 `core/dom` |  |  | ■ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 4 `core/theme` |  |  | x | ■ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 5 `core/store` | x | x |  | x | ■ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | 6 `core/commands` |  |  |  |  | x | ■ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| 7 `shell/pop` | x |  | x |  |  |  | ■ |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| 7 `core/pop` | x |  | x |  |  |  | ■ |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | 8 `panes/size` |  |  |  | x | x |  |  | ■ |  |  |  |  |  |  |  |  |  |  |  |  |
-| 9 `panes/clock` | x | x |  |  | x |  |  | x | ■ |  |  |  |  |  |  |  |  |  |  |  |
-| 10 `panes/timer` | x | x |  |  | x | x | x | x |  | ■ |  |  |  |  |  |  |  |  |  |  |
-| 11 `panes/pic` | x |  |  |  | x | x |  |  |  |  | ■ |  |  |  |  |  |  |  |  |  |
-| 12 `panes/notes` | x |  |  |  | x | x |  | x |  |  |  | ■ |  |  |  |  |  |  |  |  |
+| 9 `panes/clock` |  | x | x |  | x |  |  | x | ■ |  |  |  |  |  |  |  |  |  |  |  |
+| 10 `panes/notes` |  |  | x |  | x | x |  | x |  | ■ |  |  |  |  |  |  |  |  |  |  |
+| 11 `panes/pic` |  |  | x |  | x | x |  | x |  |  | ■ |  |  |  |  |  |  |  |  |  |
+| 12 `panes/timer` |  | x | x |  | x | x | x | x |  |  |  | ■ |  |  |  |  |  |  |  |  |
 | 13 `panes/index` | x |  | x |  | x |  |  | x | x | x | x | x | ■ |  |  |  |  |  |  |  |
-| 14 `shell/layout` | x |  |  |  | x | x |  |  |  |  |  |  | x | ■ |  |  |  |  |  |  |
-| 15 `shell/taskbar` | x |  |  |  | x | x |  |  |  |  |  |  | x | x | ■ |  |  |  |  |  |
-| 16 `shell/present` | x |  |  |  | x | x | x |  |  |  |  |  |  |  |  | ■ |  |  |  |  |
-| 17 `shell/prefs` | x | x |  | x | x | x | x |  |  |  |  |  | x |  |  |  | ■ |  |  |  |
-| 18 `shell/style` | x |  |  |  | x |  | x |  |  |  |  |  | x |  |  |  |  | ■ |  |  |
-| 19 `shell/view` |  |  |  | x | x |  | x |  |  |  |  |  | x | x | x | x |  |  | ■ |  |
-| 20 `main` | x |  |  |  |  | x | x |  |  |  |  |  |  |  |  | x | x | x | x | ■ |
+| 14 `shell/layout` |  |  | x |  | x | x |  |  |  |  |  |  | x | ■ |  |  |  |  |  |  |
+| 15 `shell/prefs` |  | x | x | x | x | x | x |  |  |  |  |  | x |  | ■ |  |  |  |  |  |
+| 16 `shell/present` |  |  | x |  | x | x | x |  |  |  |  |  |  |  |  | ■ |  |  |  |  |
+| 17 `shell/style` |  |  | x |  | x |  | x | x |  |  |  |  | x |  |  |  | ■ |  |  |  |
+| 18 `shell/taskbar` |  |  | x |  | x | x |  |  |  |  |  |  | x | x |  |  |  | ■ |  |  |
+| 19 `shell/view` |  |  |  | x | x |  | x |  |  |  |  |  | x | x |  | x |  | x | ■ |  |
+| 20 `main` |  |  | x |  |  | x | x |  |  |  |  |  |  |  | x | x | x |  | x | ■ |
 
 Before the restructure the app was one 1,250-line file; split mechanically into modules, its DSM had one five-module cycle (`present → pop → render → layout → present`, plus `pop ↔ timer`).
 

@@ -1,14 +1,26 @@
 import { root } from './dom.js'
 
-const P = (bg, surface, raised, text, strong, muted, line, lineStrong, hover, tint, blue, red, clock, timer, pic, notes, warn, done, dark) =>
-  ({ dark, vars: { bg, surface, raised, text, strong, muted, line, 'line-strong': lineStrong, hover, tint, blue, red,
-    'band-clock': clock, 'band-timer': timer, 'band-pic': pic, 'band-notes': notes, 'band-warn': warn, 'band-done': done } })
 export const PALETTES = {
-  teemoo: { name: 'Teemoo', ...P('#fdf6e3', '#f6efdc', '#fffaf0', '#3d4f57', '#1f2f36', '#7d8d92', '#d9d1bb', '#93a1a1', '#efe7d0', '#e9e2cc', '#1f6fb8', '#c0392b', '#2a7f9e', '#c4541b', '#5f7a00', '#7b3f9e', '#a06f00', '#c0392b', false) },
-  night: { name: 'Night', ...P('#13191c', '#1a2226', '#1e272c', '#c5cfd2', '#eef3f4', '#7f8f95', '#2d393f', '#4f6068', '#232e33', '#1d2f35', '#6aa8e8', '#ff8a7a', '#2b6e86', '#a9481a', '#4f6a10', '#6a3a87', '#8a6100', '#a8322a', true) },
-  chalk: { name: 'Chalkboard', ...P('#20372c', '#1a2f25', '#243f32', '#d8e2d9', '#f6f3e8', '#9fb8a8', '#2f4d3e', '#5b7d6b', '#2a4739', '#2a4739', '#8ec5ff', '#ff9b8a', '#3f7f9c', '#c46a2f', '#7f8f2a', '#8f62aa', '#b08a1c', '#c0392b', true) },
-  contrast: { name: 'High contrast', ...P('#ffffff', '#f0f0f0', '#ffffff', '#111111', '#000000', '#4a4a4a', '#c8c8c8', '#000000', '#e6e6e6', '#eeeeee', '#0047ab', '#b00020', '#0047ab', '#c2410c', '#2e7d32', '#6a1b9a', '#9a6700', '#b00020', false) },
-  mono: { name: 'Grey', ...P('#f7f7f5', '#ededea', '#fbfbf9', '#333333', '#111111', '#777777', '#d6d6d2', '#8a8a86', '#e8e8e4', '#e8e8e4', '#333333', '#aa3333', '#2b2b2b', '#4a4a4a', '#3a3a3a', '#5a5a5a', '#7a5a00', '#aa3333', false) },
+  teemoo: { name: 'Teemoo', dark: false, vars: {
+    bg: '#fdf6e3', surface: '#f6efdc', raised: '#fffaf0', text: '#3d4f57', strong: '#1f2f36', muted: '#7d8d92', line: '#d9d1bb', 'line-strong': '#93a1a1', hover: '#efe7d0', tint: '#e9e2cc', blue: '#1f6fb8', red: '#c0392b',
+    'band-clock': '#2a7f9e', 'band-timer': '#c4541b', 'band-pic': '#5f7a00', 'band-notes': '#7b3f9e', 'band-warn': '#a06f00', 'band-done': '#c0392b', 'float-shadow': '0 6px 24px rgba(0, 0, 0, 0.18)',
+  } },
+  night: { name: 'Night', dark: true, vars: {
+    bg: '#13191c', surface: '#1a2226', raised: '#1e272c', text: '#c5cfd2', strong: '#eef3f4', muted: '#7f8f95', line: '#2d393f', 'line-strong': '#4f6068', hover: '#232e33', tint: '#1d2f35', blue: '#6aa8e8', red: '#ff8a7a',
+    'band-clock': '#2b6e86', 'band-timer': '#a9481a', 'band-pic': '#4f6a10', 'band-notes': '#6a3a87', 'band-warn': '#8a6100', 'band-done': '#a8322a', 'float-shadow': '0 6px 24px rgba(0, 0, 0, 0.5)',
+  } },
+  chalk: { name: 'Chalkboard', dark: true, vars: {
+    bg: '#20372c', surface: '#1a2f25', raised: '#243f32', text: '#d8e2d9', strong: '#f6f3e8', muted: '#9fb8a8', line: '#2f4d3e', 'line-strong': '#5b7d6b', hover: '#2a4739', tint: '#2a4739', blue: '#8ec5ff', red: '#ff9b8a',
+    'band-clock': '#3f7f9c', 'band-timer': '#c46a2f', 'band-pic': '#7f8f2a', 'band-notes': '#8f62aa', 'band-warn': '#b08a1c', 'band-done': '#c0392b', 'float-shadow': '0 6px 24px rgba(0, 0, 0, 0.5)',
+  } },
+  contrast: { name: 'High contrast', dark: false, vars: {
+    bg: '#ffffff', surface: '#f0f0f0', raised: '#ffffff', text: '#111111', strong: '#000000', muted: '#4a4a4a', line: '#c8c8c8', 'line-strong': '#000000', hover: '#e6e6e6', tint: '#eeeeee', blue: '#0047ab', red: '#b00020',
+    'band-clock': '#0047ab', 'band-timer': '#c2410c', 'band-pic': '#2e7d32', 'band-notes': '#6a1b9a', 'band-warn': '#9a6700', 'band-done': '#b00020', 'float-shadow': '0 6px 24px rgba(0, 0, 0, 0.18)',
+  } },
+  mono: { name: 'Grey', dark: false, vars: {
+    bg: '#f7f7f5', surface: '#ededea', raised: '#fbfbf9', text: '#333333', strong: '#111111', muted: '#777777', line: '#d6d6d2', 'line-strong': '#8a8a86', hover: '#e8e8e4', tint: '#e8e8e4', blue: '#333333', red: '#aa3333',
+    'band-clock': '#2b2b2b', 'band-timer': '#4a4a4a', 'band-pic': '#3a3a3a', 'band-notes': '#5a5a5a', 'band-warn': '#7a5a00', 'band-done': '#aa3333', 'float-shadow': '0 6px 24px rgba(0, 0, 0, 0.18)',
+  } },
 }
 
 export const DEFAULT_FONT = 'Menlo'
@@ -23,5 +35,4 @@ export function applyTheme(prefs) {
   for (const [name, v] of Object.entries(pal.vars)) root.style.setProperty('--' + name, v)
   root.style.setProperty('--font', fontStack(prefs.font))
   root.style.colorScheme = pal.dark ? 'dark' : 'light'
-  root.style.setProperty('--float-shadow', pal.dark ? '0 6px 24px rgba(0, 0, 0, 0.5)' : '0 6px 24px rgba(0, 0, 0, 0.18)')
 }

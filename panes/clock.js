@@ -20,7 +20,7 @@ function buildDial() {
 }
 
 export default {
-  id: 'clock', name: 'Clock', shown: false, sized: true,
+  id: 'clock', name: 'Clock', sized: true,
   options: [
     ['face', 'Face', [['digital', 'Digital'], ['analog', 'Analog']]],
     ['sec', 'Seconds', [['on', 'Show'], ['off', 'Hide']]],
@@ -55,7 +55,7 @@ export default {
   },
   measure(box) {
     const ampm = $('clock-ampm').textContent
-    const width = textWidth($('clock-digits').textContent.replace(/\d/g, '0')) + (ampm ? 0.32 * textWidth(ampm) + 25 : 0)
+    const width = textWidth($('clock-digits').textContent.replace(/\d/g, '0')) + (ampm ? 0.32 * (textWidth(ampm) + 25) : 0)
     return measureReadout('clock', box, S('clock').face === 'analog' ? 'dial' : 'text', width, S('clock').date !== 'off')
   },
 }

@@ -2,7 +2,7 @@ import { isTyping } from './core/dom.js'
 import { onKey, wireButtons } from './core/commands.js'
 import { draw, tick } from './shell/view.js'
 import { present } from './shell/present.js'
-import { closePop } from './shell/pop.js'
+import { closePop } from './core/pop.js'
 import './shell/prefs.js'
 import './shell/style.js'
 

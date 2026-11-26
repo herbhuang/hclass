@@ -1,6 +1,11 @@
 import { state, S } from '../core/store.js'
 import { fontStack } from '../core/theme.js'
 
+export const validSize = v => v === '' || (/^\d+(\.\d+)?$/.test(v) && +v >= 6 && +v <= 900)
+export function contentBox(el) {
+  const cs = getComputedStyle(el)
+  return { w: el.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight), h: el.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) }
+}
 export const sizePx = k => S(k).size ? +S(k).size * 4 / 3 : 0
 
 // Readouts (clock, timer): "Fit" gives every text readout one shared digit size, the largest all of them allow.

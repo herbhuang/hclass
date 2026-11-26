@@ -1,5 +1,5 @@
 .taskbar {
-  position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; height: var(--cell, var(--top-h));   /* one grid cell tall, over the grid */ display: flex; align-items: center; gap: 0.6rem; padding: 0 0.6rem;
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; height: var(--cell, var(--bar-h)); display: flex; align-items: center; gap: 0.6rem; padding: 0 0.6rem;
   border-top: var(--split) solid var(--line-strong); background: var(--surface); transition: opacity .3s; user-select: none;
 }
 .wordmark { font-size: 1.1rem; color: var(--strong); padding: 0 0.6rem 0 0.4rem; }

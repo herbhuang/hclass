@@ -4,7 +4,7 @@ import { panes, drawPanes, fitPanes } from '../panes/index.js'
 import { drawLayout } from './layout.js'
 import { drawTaskbar } from './taskbar.js'
 import { drawPresent } from './present.js'
-import { refreshPop } from './pop.js'
+import { refreshPop } from '../core/pop.js'
 
 // draw: everything from state, after any change. tick: the live readouts, five times a second.
 let shape = ''

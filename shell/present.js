@@ -1,11 +1,12 @@
 import { $ } from '../core/dom.js'
 import { state, ui, redraw } from '../core/store.js'
 import { command } from '../core/commands.js'
-import { closePop } from './pop.js'
+import { closePop } from '../core/pop.js'
 
 // Present: full screen with only the content; the layout is locked and nothing is editable; Esc leaves.
 // "Content" also drops panel titles and borders.
-let toastTimer, idleTimer
+let toastTimer, idleTimer, ownFull = false
+const enterFull = () => document.documentElement.requestFullscreen?.().catch(() => {})
 function toast(msg) {
   const t = $('toast')
   t.textContent = msg; t.hidden = false; t.classList.remove('fade')
@@ -17,12 +18,12 @@ export function present(on) {
   closePop()
   document.body.classList.toggle('present', on)
   $('b-present').setAttribute('aria-pressed', on)
-  if (on) { document.body.classList.add('idle'); toast('Present · P or Esc to exit'); if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {}) }   // taskbar hidden until the cursor moves
-  else { $('toast').classList.add('fade'); if (document.fullscreenElement) document.exitFullscreen().catch(() => {}) }
+  if (on) { document.body.classList.add('idle'); toast('Present · P or Esc to exit'); ownFull = !document.fullscreenElement; if (ownFull) enterFull() }   // taskbar hidden until the cursor moves
+  else { $('toast').classList.add('fade'); if (ownFull && document.fullscreenElement) document.exitFullscreen().catch(() => {}) }
   redraw()
   if (!on) wake()
 }
-const fullscreen = () => document.fullscreenElement ? document.exitFullscreen().catch(() => {}) : document.documentElement.requestFullscreen?.().catch(() => {})
+const fullscreen = () => document.fullscreenElement ? document.exitFullscreen().catch(() => {}) : enterFull()
 document.addEventListener('fullscreenchange', () => {
   $('b-full').setAttribute('aria-pressed', !!document.fullscreenElement)
   if (!document.fullscreenElement) present(false)

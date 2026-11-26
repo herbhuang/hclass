@@ -81,12 +81,12 @@ const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v))
 // in % of the stage; the top row may be a partial cell, so the highest line is "top", not 0
 function gridLines() {
   const cx = 100 / GRID, cy = cx * stage.clientWidth / Math.max(1, stage.clientHeight)
-  return { cx, cy, top: 100 - Math.floor(100 / cy + 1e-6) * cy }
+  return { cx, cy, minW: 3 * cx, minH: 3 * cy, top: 100 - Math.floor(100 / cy + 1e-6) * cy }
 }
 const lineX = (v, g) => clamp(Math.round(v / g.cx) * g.cx, 0, 100)
 const lineY = (v, g) => clamp(100 - Math.round((100 - v) / g.cy) * g.cy, g.top, 100)
 function snapRect(r) {
-  const g = gridLines(), minW = 3 * g.cx, minH = 3 * g.cy
+  const g = gridLines(), { minW, minH } = g
   let L = lineX(r.x, g), R = lineX(r.x + r.w, g), T = lineY(r.y, g), B = lineY(r.y + r.h, g)
   if (R - L < minW) { R = Math.min(100, L + minW); L = R - minW }
   if (B - T < minH) { B = Math.min(100, T + minH); T = B - minH }
@@ -141,7 +141,7 @@ stage.addEventListener('pointerdown', e => {
   const s0 = state.rects[k] = snapRect(r0)
   let lastEv = e
   const place = ev => {
-    const g = gridLines(), minW = 3 * g.cx, minH = 3 * g.cy
+    const g = gridLines(), { minW, minH } = g
     const dx = (ev.clientX - sx) / sr.width * 100, dy = (ev.clientY - sy) / sr.height * 100
     let L = s0.x, R = s0.x + s0.w, T = s0.y, B = s0.y + s0.h
     if (!dir) {

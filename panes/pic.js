@@ -1,6 +1,7 @@
 import { $, isTyping } from '../core/dom.js'
 import { state, ui, set, saveFailed } from '../core/store.js'
 import { command } from '../core/commands.js'
+import { contentBox } from './size.js'
 
 state.pic ??= ''
 state.picName ??= ''
@@ -34,7 +35,7 @@ function fit() {
   if (!pb.clientHeight) return
   sec.style.setProperty('--caption-px', Math.max(14, Math.min(pb.clientWidth, pb.clientHeight) * 0.045) + 'px')
   if (!img.naturalWidth || img.hidden) return
-  const cs = getComputedStyle(pb), w = pb.clientWidth - parseFloat(cs.paddingLeft) * 2, h = pb.clientHeight - parseFloat(cs.paddingTop) * 2
+  const { w, h } = contentBox(pb)
   const k = Math.min(w / img.naturalWidth, h / img.naturalHeight)
   img.style.width = img.naturalWidth * k + 'px'
   img.style.height = img.naturalHeight * k + 'px'
@@ -44,7 +45,7 @@ command('pick', null, () => $('file').click())
 command('clear-pic', null, () => set({ pic: '', picName: '' }))
 
 export default {
-  id: 'pic', name: 'Picture', shown: false, sized: false, options: [],
+  id: 'pic', name: 'Picture', sized: false, options: [],
   tools: `<button class="link" data-cmd="pick" title="Choose a picture file">Choose…</button>
     <button class="link" id="b-clear" data-cmd="clear-pic" title="Remove the picture">Clear</button>`,
   body: `<img id="pic" alt="" hidden>

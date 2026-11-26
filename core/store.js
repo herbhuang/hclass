@@ -10,6 +10,8 @@ export const state = { ...saved }
 for (const k of ['h12', 'sec', 'sound', 'showNote', 'view', 'dark']) delete state[k]
 try { state.pic = localStorage.hclockPic || state.pic } catch {}
 
+export const HOURS = ['system', '24', '12']
+export const FRAMES = [['clean', 'Content'], ['framed', 'Widget']]
 export const defaultPrefs = () => ({ palette: 'teemoo', font: DEFAULT_FONT, align: 'middle center', frame: 'clean', hours: 'system', date: DATE_DEFAULT })
 const OLD_DATES = { long: 'dddd, MMMM D', short: 'ddd, MMM D', full: 'dddd, MMMM D, YYYY', numeric: 'YYYY-MM-DD' }
 const old = saved.prefs || {}, def = defaultPrefs()
@@ -17,8 +19,8 @@ state.prefs = {
   palette: PALETTES[old.palette] ? old.palette : (old.dark || saved.dark) ? 'night' : def.palette,
   font: typeof old.font === 'string' && !(old.font in { mono: 1, sans: 1, serif: 1, rounded: 1 }) ? old.font : def.font,
   align: migrateAlign(old.align) || def.align,
-  frame: old.frame === 'framed' ? 'framed' : def.frame,
-  hours: ['system', '12', '24'].includes(old.hours) ? old.hours : ['12', '24'].includes(saved.style?.clock?.hours) ? saved.style.clock.hours : def.hours,
+  frame: FRAMES.some(f => f[0] === old.frame) ? old.frame : def.frame,
+  hours: HOURS.includes(old.hours) ? old.hours : HOURS.includes(saved.style?.clock?.hours) ? saved.style.clock.hours : def.hours,
   date: typeof old.date !== 'string' ? def.date : OLD_DATES[old.date] || old.date,
 }
 
