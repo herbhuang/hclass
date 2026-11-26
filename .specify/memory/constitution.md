@@ -6,7 +6,7 @@ Sync Impact Report
 - Removed sections: none
 - Deferred TODOs: none
 -->
-# hclock Constitution
+# Hclass Constitution
 
 ## Core Principles
 

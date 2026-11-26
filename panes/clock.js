@@ -20,7 +20,7 @@ function buildDial() {
 }
 
 export default {
-  id: 'clock', name: 'Clock', shown: true, sized: true,
+  id: 'clock', name: 'Clock', shown: false, sized: true,
   options: [
     ['face', 'Face', [['digital', 'Digital'], ['analog', 'Analog']]],
     ['sec', 'Seconds', [['on', 'Show'], ['off', 'Hide']]],

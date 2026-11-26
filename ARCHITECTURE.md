@@ -1,6 +1,6 @@
 # Architecture
 
-Native ES modules and plain CSS, served as static files. `index.html` holds the taskbar markup and loads `main.js`; everything else is built from the modules.
+Native ES modules and plain CSS, served as static files. `index.html` holds the taskbar and welcome markup and loads `main.js`; everything else is built from the modules. `index.html` also lists every module as `modulepreload`, so the browser fetches them all at once instead of one import level at a time; keep that list complete.
 
 ```
 core/    stable building blocks, no knowledge of panels or UI
@@ -23,6 +23,7 @@ shell/   everything around the panels
   style.js      each panel's Style popover
   present.js    Present mode, full screen, idle hiding
   view.js       draw(): the one render pipeline; tick(): live readouts
+fonts/   the wordmark script font, subset to "Welcome to Hclass" (OFL)
 main.js  wiring: buttons, keyboard, first draw, the 200 ms tick
 ```
 
@@ -37,7 +38,7 @@ main.js  wiring: buttons, keyboard, first draw, the 200 ms tick
 ### Add a panel
 
 1. Write `panes/<id>.js` (+ `.css`) exporting the object above. Register its commands with `command()`.
-2. Add it to the list in `panes/index.js` and its stylesheet to `index.html`.
+2. Add it to the list in `panes/index.js`, and its stylesheet and `modulepreload` line to `index.html`.
 3. Add a `band-<id>` color to each palette in `core/theme.js`.
 
 The tab, the Style popover, the 1–9 key, the saved state and the palette swatch follow from the list.

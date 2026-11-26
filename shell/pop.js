@@ -34,10 +34,10 @@ function draw() {
   pop.style.setProperty('--pop-band', `var(--band-${band})`)
   pop.replaceChildren(el('div', 'pop-title', title), box, row)
   pop.setAttribute('aria-label', title)
-  const pane = cur.anchor.closest('.pane'), w = pop.offsetWidth
+  const pane = cur.anchor.closest('.pane'), { width: w, height: h } = pop.getBoundingClientRect()
   const right = (pane || cur.anchor).getBoundingClientRect().right
-  const top = pane ? pane.querySelector('.pane-head').getBoundingClientRect().bottom : document.querySelector('.taskbar').getBoundingClientRect().top - pop.offsetHeight
-  pop.style.top = Math.max(8, Math.min(top, innerHeight - pop.offsetHeight - 8)) + 'px'
+  const top = pane ? pane.querySelector('.pane-head').getBoundingClientRect().bottom : document.querySelector('.taskbar').getBoundingClientRect().top - h
+  pop.style.top = Math.max(8, Math.min(top, innerHeight - h - 8)) + 'px'
   pop.style.left = Math.min(Math.max(8, right - w), innerWidth - w - 8) + 'px'
   return focus
 }

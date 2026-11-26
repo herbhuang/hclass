@@ -64,3 +64,9 @@ body:not(.present) .stage:not(.free) { margin-bottom: var(--cell, var(--top-h));
 }
 /* while a panel is moved or resized the taskbar steps aside, so its lower edge shows down to the screen bottom */
 body.placing .taskbar { opacity: 0 !important; pointer-events: none; }
+
+.welcome { display: grid; place-content: center; gap: 0.6rem; padding: var(--pad); background: var(--bg); text-align: center; }
+.stage:has(> .pane:not([hidden])) > .welcome { display: none; }
+.welcome h1 { margin: 0; font-size: clamp(2rem, 6vw, 4.5rem); line-height: 1.6; color: var(--strong); }
+.welcome p { margin: 0; color: var(--muted); font-size: 1.05rem; }
+.welcome kbd { display: inline-block; min-width: 1.6em; padding: 0 0.4em; border: 1px solid var(--line-strong); border-bottom-width: 3px; background: var(--raised); color: var(--strong); font: inherit; font-weight: 700; }

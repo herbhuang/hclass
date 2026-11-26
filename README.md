@@ -1,4 +1,4 @@
-# hclock
+# Hclass
 
 A clock, timer, picture and notes board for the classroom wall. Tile the panels or arrange them freely, pick a palette, then present.
 
@@ -38,3 +38,5 @@ See [ARCHITECTURE.md](ARCHITECTURE.md) for the module map and the rules that kee
 ## License
 
 [MIT](LICENSE)
+
+The wordmark uses [Playwrite England Joined](https://fonts.google.com/specimen/Playwrite+GB+J) (SIL Open Font License, `fonts/OFL.txt`), subset to the letters it shows.

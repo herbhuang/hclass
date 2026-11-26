@@ -5,8 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <meta name="description" content="A classroom clock, timer, picture and notes board. Tile or arrange the panels freely, then present.">
-<title>hclock</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23111'/%3E%3Ccircle cx='32' cy='32' r='18' fill='none' stroke='%23fff' stroke-width='6'/%3E%3Cpath d='M32 20v13h9' fill='none' stroke='%23fff' stroke-width='6'/%3E%3C/svg%3E">
+<title>Hclass</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8F%AB%3C/text%3E%3C/svg%3E">
+<link rel="preload" href="fonts/hclass.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="core/base.css">
 <link rel="stylesheet" href="shell/layout.css">
 <link rel="stylesheet" href="shell/taskbar.css">
@@ -16,13 +17,37 @@
 <link rel="stylesheet" href="panes/timer.css">
 <link rel="stylesheet" href="panes/pic.css">
 <link rel="stylesheet" href="panes/notes.css">
+<link rel="modulepreload" href="core/dom.js">
+<link rel="modulepreload" href="core/format.js">
+<link rel="modulepreload" href="core/align.js">
+<link rel="modulepreload" href="core/theme.js">
+<link rel="modulepreload" href="core/store.js">
+<link rel="modulepreload" href="core/commands.js">
+<link rel="modulepreload" href="shell/pop.js">
+<link rel="modulepreload" href="panes/size.js">
+<link rel="modulepreload" href="panes/clock.js">
+<link rel="modulepreload" href="panes/timer.js">
+<link rel="modulepreload" href="panes/pic.js">
+<link rel="modulepreload" href="panes/notes.js">
+<link rel="modulepreload" href="panes/index.js">
+<link rel="modulepreload" href="shell/layout.js">
+<link rel="modulepreload" href="shell/taskbar.js">
+<link rel="modulepreload" href="shell/present.js">
+<link rel="modulepreload" href="shell/prefs.js">
+<link rel="modulepreload" href="shell/style.js">
+<link rel="modulepreload" href="shell/view.js">
 <script type="module" src="main.js"></script>
 </head>
 <body>
-<main class="stage" id="stage"></main>
+<main class="stage" id="stage">
+  <div class="welcome">
+    <h1 class="script">Welcome to Hclass</h1>
+    <p>Click any button below or press <kbd>1</kbd> to get started.</p>
+  </div>
+</main>
 
 <footer class="taskbar">
-  <span class="wordmark">hclock</span>
+  <span class="wordmark script">Hclass</span>
   <nav class="tabs" aria-label="Panels"></nav>
   <span class="spacer"></span>
   <div class="tools">

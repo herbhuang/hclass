@@ -98,7 +98,7 @@ command('set', 'u', () => openPop('set', $('b-set'), buildSet))
 
 let endFmt, sec, sub, beeped = 0
 export default {
-  id: 'timer', name: 'Timer', shown: true, sized: true,
+  id: 'timer', name: 'Timer', shown: false, sized: true,
   options: [
     ['display', 'Display', [['digits', 'Digits'], ['bar', 'Bar'], ['ring', 'Ring']]],
     ['sound', 'Sound', [['on', 'On'], ['off', 'Off']]],

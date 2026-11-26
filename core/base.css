@@ -36,3 +36,6 @@ input.invalid { outline: 2px solid var(--red); }
 input[type="radio"] { accent-color: var(--blue); margin: 0 0.4em 0 0; }
 button:disabled { opacity: 0.45; cursor: default; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+
+@font-face { font-family: "Hclass Script"; font-style: italic; font-weight: 400; font-display: swap; src: url(../fonts/hclass.woff2) format("woff2"); }
+.script { font-family: "Hclass Script", cursive; font-style: italic; font-weight: 400; letter-spacing: 0; }

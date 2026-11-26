@@ -2,7 +2,7 @@
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; height: var(--cell, var(--top-h));   /* one grid cell tall, over the grid */ display: flex; align-items: center; gap: 0.6rem; padding: 0 0.6rem;
   border-top: var(--split) solid var(--line-strong); background: var(--surface); transition: opacity .3s; user-select: none;
 }
-.wordmark { font-weight: 800; font-size: 1.05rem; letter-spacing: 0.02em; color: var(--strong); padding: 0 0.6rem 0 0.4rem; }
+.wordmark { font-size: 1.1rem; color: var(--strong); padding: 0 0.6rem 0 0.4rem; }
 .tabs, .tools { display: flex; align-self: stretch; }
 .tabs { position: relative; }
 .spacer { flex: 1 1 auto; }
