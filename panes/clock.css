@@ -1,0 +1,17 @@
+/* clock: digital or analog */
+#dial { display: none; width: var(--dial-d, 300px); height: var(--dial-d, 300px); }
+.pane[data-face="analog"] #dial { display: block; }
+.pane[data-face="analog"] #clock { display: none; }
+.pane[data-face="analog"] .caption { margin-top: calc(var(--dial-d, 300px) * 0.04); }
+.pane[data-date="off"] #date { display: none; }   /* no date: the time alone is centered */
+#dial .face { fill: var(--raised); stroke: var(--strong); stroke-width: 1.5; }
+#dial .tick { stroke: var(--strong); stroke-width: 0.7; }
+#dial .tick.major { stroke-width: 2; }
+#dial .num { fill: var(--strong); font: 700 8px var(--font); text-anchor: middle; dominant-baseline: central; }
+#dial .hand { stroke: var(--strong); stroke-linecap: square; }
+#dial .hour { stroke-width: 4; }
+#dial .minute { stroke-width: 2.5; }
+#dial .second { stroke: var(--band); stroke-width: 1; }
+#dial .pin { fill: var(--band); }
+.pane[data-sec="off"] #dial .second { display: none; }
+.ampm { font-size: 0.32em; margin-left: 0.25em; letter-spacing: 0.04em; color: var(--muted); }

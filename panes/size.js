@@ -1,0 +1,36 @@
+import { state, S } from '../core/store.js'
+import { fontStack } from '../core/theme.js'
+
+// A panel's text size: a pt value from its Style, or 0 for "Fit".
+export const sizePx = k => S(k).size ? +S(k).size * 4 / 3 : 0
+
+// Readouts (clock, timer): "Fit" gives every text readout one shared digit size, the largest all of them allow.
+const CAPTION = 0.2   // captions (date, end time) are 1/5 of the digit size
+const ctx = document.createElement('canvas').getContext('2d')
+export const textWidth = str => { ctx.font = `700 100px ${fontStack(state.prefs.font)}`; return ctx.measureText(str).width }
+
+// mode: text | bar | ring | dial. width = the readout's width at 100px, digits counted as "0" (tabular).
+export function measureReadout(k, { w, h }, mode, width, caption) {
+  width = Math.max(width, 1)
+  if (mode === 'text' || mode === 'bar') {
+    const below = (caption ? CAPTION * 1.2 + 0.15 : 0) + (mode === 'bar' ? 0.65 : 0)   // caption (+ bar) under the digits, in digit ems
+    const fit = Math.min(w * 100 / width, h / (1 + below))
+    return { mode, fit, shared: sizePx(k) ? 0 : fit }
+  }
+  // the circle plus its caption line fill the box: D + 0.04 D gap + 1.2 caption ≤ h
+  const D = caption ? Math.min(w, (h - 1.2 * Math.min(h * 0.06, 40)) / 1.04) : Math.min(w, h)
+  return { mode, D, h, fit: Math.min(0.62 * D * 100 / width, 0.3 * D) }
+}
+
+export function fitReadout(k, m, shared) {
+  const st = document.getElementById('p-' + k).style, fixed = sizePx(k)
+  if (m.mode === 'text' || m.mode === 'bar') {
+    const px = fixed || shared || m.fit
+    st.setProperty('--display-px', px + 'px')
+    st.setProperty('--caption-px', Math.max(12, px * CAPTION) + 'px')
+  } else {
+    st.setProperty(m.mode === 'ring' ? '--ring-d' : '--dial-d', m.D + 'px')
+    st.setProperty('--display-px', (fixed || m.fit) + 'px')
+    st.setProperty('--caption-px', Math.max(12, Math.min((fixed || shared || m.D * 0.25) * CAPTION, (m.h - m.D * 1.04) / 1.2)) + 'px')
+  }
+}

@@ -35,3 +35,5 @@ input[type="text"] { min-height: var(--ctl-h); padding: 0.2em 0.5em; border: 1px
 input.invalid { outline: 2px solid var(--red); }
 :focus-visible, input:focus { outline: 2px solid var(--blue); outline-offset: -1px; }
 input[type="radio"] { accent-color: var(--blue); margin: 0 0.4em 0 0; }
+button:disabled { opacity: 0.45; cursor: default; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }

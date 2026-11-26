@@ -1,43 +1,3 @@
-/* ---------- taskbar (bottom) ---------- */
-.taskbar {
-  position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; height: var(--cell, var(--top-h));   /* one grid cell tall, over the grid */ display: flex; align-items: center; gap: 0.6rem; padding: 0 0.6rem;
-  border-top: var(--split) solid var(--line-strong); background: var(--surface); transition: opacity .3s; user-select: none;
-}
-.wordmark { font-weight: 800; font-size: 1.05rem; letter-spacing: 0.02em; color: var(--strong); padding: 0 0.6rem 0 0.4rem; }
-.tabs, .tools { display: flex; align-self: stretch; }
-.tabs { position: relative; }
-.spacer { flex: 1 1 auto; }
-/* every taskbar button looks the same: flat text, a colored line on top when on */
-.bar-btn {
-  position: relative; align-self: stretch; height: auto; padding: 0 1.1rem; border: 0; border-top: 3px solid transparent; background: none;
-  color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; font-size: 0.85rem; font-weight: 600;
-}
-.bar-btn:hover { background: none; color: var(--strong); }
-.bar-btn[aria-pressed="true"] { color: var(--strong); border-top-color: var(--bar-band, var(--blue)); }
-/* the tile pattern names share one cell, so the button keeps the width of the longest */
-.bar-btn .mode { display: inline-grid; justify-items: start; color: var(--muted); font-weight: 400; margin-left: 0.5em; }
-.bar-btn .mode > * { grid-area: 1 / 1; visibility: hidden; }
-.bar-btn .mode > .on { visibility: visible; }
-#b-tile { display: inline-flex; align-items: center; }
-/* holding Free: the whole button fills with blue from top to bottom, then the panels glide into a stack */
-#b-free { background: linear-gradient(var(--blue), var(--blue)) left top / 100% calc(var(--fill, 0) * 100%) no-repeat border-box,
-  linear-gradient(color-mix(in srgb, var(--tint) calc(var(--glow, 0) * 100%), transparent), color-mix(in srgb, var(--tint) calc(var(--glow, 0) * 100%), transparent)) border-box; }
-#b-free.full { color: #fff; }
-.stage.stacking .pane { transition: left .3s ease, top .3s ease, width .3s ease, height .3s ease; }
-.bar-btn.icon { padding: 0 0.85rem; }
-.bar-btn svg { display: block; width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-.bar-sep { align-self: center; width: 1px; height: 1.2rem; margin: 0 0.3rem; background: var(--line); }
-.tab { width: 8rem; padding: 0; cursor: grab; touch-action: none; }
-.tab-num { margin-right: 0.5em; opacity: 0.6; }
-.tab[data-pane="clock"] { --bar-band: var(--band-clock); }
-.tab[data-pane="timer"] { --bar-band: var(--band-timer); }
-.tab[data-pane="pic"] { --bar-band: var(--band-pic); }
-.tab[data-pane="notes"] { --bar-band: var(--band-notes); }
-/* dragging a tab: it lifts and follows the pointer, the others slide out of the way */
-.tab.sliding { transition: transform .18s ease; }
-.tab.dragging { z-index: 2; cursor: grabbing; color: var(--strong); background: var(--raised); outline: 2px solid var(--bar-band); outline-offset: -2px; transition: none; }
-@media (max-width: 1100px) { .wordmark, .tab-num { display: none; } .tab { width: 5.5rem; } .bar-btn { padding: 0 0.7rem; } }
-
 /* ---------- stage ---------- */
 /* Tile: panels share the screen (columns, rows or matrix) with a line between them */
 .stage { flex: 1 1 auto; min-height: 0; position: relative; display: grid; gap: var(--split); background: var(--line-strong); }
@@ -52,19 +12,12 @@ body:not(.present) .stage:not(.free) { margin-bottom: var(--cell, var(--top-h));
   background-size: var(--cell, 3.333%) var(--cell, 3.333%);   /* square cells, about 50px */
   background-position: left bottom;   /* rows line up with the taskbar's top edge */
 }
-
+.stage.stacking .pane { transition: left .3s ease, top .3s ease, width .3s ease, height .3s ease; }
 /* ---------- the panel component ---------- */
-.pane { position: relative; display: flex; flex-direction: column; min-width: 0; min-height: 0; container-type: size; background: var(--bg); --body-pad: max(8px, 3cqmin); }   /* padding from the shorter side, so short wide panels keep their content */
-#p-clock { --band: var(--band-clock); }
-#p-timer { --band: var(--band-timer); }
-#p-pic { --band: var(--band-pic); }
-#p-notes { --band: var(--band-notes); }
-#p-timer.warn { --band: var(--band-warn); }
-#p-timer.done { --band: var(--band-done); }
+.pane { --band: var(--pane-band); position: relative; display: flex; flex-direction: column; min-width: 0; min-height: 0; container-type: size; background: var(--bg); --body-pad: max(8px, 3cqmin); }   /* padding from the shorter side, so short wide panels keep their content */
 .stage.free .pane { position: absolute; border: var(--split) solid var(--line-strong); box-shadow: var(--float-shadow); }
 .stage.free .pane:hover, .stage.free .pane.moving { outline: 2px solid var(--band); outline-offset: -2px; }
 /* a moving panel lifts and follows the cursor; near a grid line it clicks onto it (magnet), and on release it lands on the grid */
-:root { --snap: cubic-bezier(.3, 1.6, .5, 1); }   /* clicks overshoot a little and settle */
 .stage.free .pane.moving { outline-width: 3px; box-shadow: 0 16px 44px rgba(0, 0, 0, 0.3); }   /* position is driven by a spring in JS */
 .stage.free .pane.moving .pane-head { cursor: grabbing; }
 
@@ -111,8 +64,9 @@ body:not(.present) .stage:not(.free) { margin-bottom: var(--cell, var(--top-h));
 .extras { grid-row: 3; align-self: start; justify-self: stretch; }
 
 .display { font-weight: 700; font-size: var(--display-px, 96px); line-height: 1; color: var(--strong); white-space: nowrap; font-variant-numeric: tabular-nums lining-nums; }
-.ampm { font-size: 0.32em; margin-left: 0.25em; letter-spacing: 0.04em; color: var(--muted); }
 .caption {
   font-weight: 700; font-size: var(--caption-px, 20px); line-height: 1.2; color: var(--muted);
   margin-top: calc(var(--display-px, 96px) * 0.15); min-height: 1.2em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
+/* while a panel is moved or resized the taskbar steps aside, so its lower edge shows down to the screen bottom */
+body.placing .taskbar { opacity: 0 !important; pointer-events: none; }

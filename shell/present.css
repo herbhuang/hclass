@@ -18,8 +18,5 @@ body.present.clean .stage.free .pane { border: 0; box-shadow: none; }
 /* idle: hide controls and cursor, keep the layout still */
 body.idle { cursor: none; }
 body.idle .taskbar, body.idle .pane-tools, body.idle .rh { opacity: 0 !important; }
-/* while a panel is moved or resized the taskbar steps aside, so its lower edge shows down to the screen bottom */
-body.placing .taskbar { opacity: 0 !important; pointer-events: none; }
 body.idle .stage.free { background-image: none; }
 body.idle .stage.free .pane { outline: none; }
-@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }

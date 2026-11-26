@@ -1,73 +1,85 @@
-import { $, stage, root, tabsEl } from './dom.js'
-import { PANES, TILES } from './config.js'
-import { state, save } from './state.js'
-import { set } from './render.js'
-import { presenting } from './present.js'
+import { stage, root } from '../core/dom.js'
+import { state, ui, save, set } from '../core/store.js'
+import { command } from '../core/commands.js'
+import { panes, paneEl } from '../panes/index.js'
 
-let GRID = 30   // square cells across the stage in Free; set from the width so a cell is about 50px
-export function applyOrder() {
+// Tile: panels share the screen (columns, rows or matrix). Free: drag and resize them on a square grid.
+export const TILES = [['columns', 'Columns'], ['rows', 'Rows'], ['matrix', 'Matrix']]
+if (state.layout !== 'free') state.layout = 'tile'
+if (!TILES.some(t => t[0] === state.tile)) state.tile = 'columns'
+state.rects ??= {}
+
+const tabsEl = document.querySelector('.tabs')
+function applyOrder() {
   const sameOrder = [...tabsEl.children].map(t => t.dataset.pane).join() === state.order.join()
   state.order.forEach((k, i) => {
     const tab = tabsEl.querySelector(`[data-pane="${k}"]`)
     if (!sameOrder) tabsEl.append(tab)
     tab.querySelector('.tab-num').textContent = i + 1
-    const el = $('p-' + k)
+    const el = paneEl(k)
     el.style.order = i
-    el.style.zIndex = state.layout === 'free' ? PANES.length - i : ''
+    el.style.zIndex = state.layout === 'free' ? panes.length - i : ''
   })
 }
 function bringToFront(k) { state.order = [k, ...state.order.filter(o => o !== k)]; applyOrder() }
-export function placePane(el, r) { Object.assign(el.style, { left: r.x + '%', top: r.y + '%', width: r.w + '%', height: r.h + '%' }) }
+function placePane(el, r) { Object.assign(el.style, { left: r.x + '%', top: r.y + '%', width: r.w + '%', height: r.h + '%' }) }
 
-// tile patterns: columns, rows, or a matrix whose last panel stretches over any empty cells
-export function applyTile() {
-  const shownPanes = state.order.filter(k => state.show[k]), n = shownPanes.length
+// a matrix's last panel stretches over any empty cells
+function applyTile() {
+  const shown = state.order.filter(k => state.show[k]), n = shown.length
   stage.dataset.tile = state.tile
   const cols = state.tile === 'matrix' ? Math.ceil(Math.sqrt(n)) : 0
   stage.style.gridTemplateColumns = cols ? `repeat(${cols}, minmax(0, 1fr))` : ''
   stage.style.gridTemplateRows = cols ? `repeat(${Math.ceil(n / cols)}, minmax(0, 1fr))` : ''
-  for (const k of PANES) $('p-' + k).style.gridColumn = ''
-  if (cols && n % cols) $('p-' + shownPanes[n - 1]).style.gridColumn = `span ${cols - (n % cols) + 1}`
+  for (const p of panes) paneEl(p.id).style.gridColumn = ''
+  if (cols && n % cols) paneEl(shown[n - 1]).style.gridColumn = `span ${cols - (n % cols) + 1}`
 }
-export function cycleTile() {
-  if (presenting) return   // Present keeps the layout as it is
+
+export function drawLayout() {
+  const free = state.layout === 'free'
+  stage.classList.toggle('free', free)
+  applyOrder()
+  applyTile()
+  panes.forEach((p, i) => {
+    const el = paneEl(p.id)
+    if (free) placePane(el, state.rects[p.id] = snapRect(state.rects[p.id] || { x: 5 + i * 5, y: 5 + i * 5, w: 45, h: 60 }))
+    else for (const prop of ['left', 'top', 'width', 'height']) el.style[prop] = ''
+  })
+}
+
+function cycleTile() {
   if (state.layout === 'free') return set({ layout: 'tile' })
   const i = TILES.findIndex(t => t[0] === state.tile)
   set({ tile: TILES[(i + 1) % TILES.length][0] })
 }
-new ResizeObserver(() => {
-  GRID = Math.max(16, Math.round(stage.clientWidth / 50))
-  root.style.setProperty('--cell', stage.clientWidth / GRID + 'px')
-  // the grid changed with the window: put every panel back on its lines
-  if (state.layout === 'free' && !document.querySelector('.pane.moving'))
-    for (const k of PANES) if (state.rects[k]) placePane($('p-' + k), state.rects[k] = snapRect(state.rects[k]))
-}).observe(stage)
-// ---------- arranging: Tile, or Free (drag by the header, resize from any edge or corner, 5% grid) ----------
-function measureRects() {
-  const sr = stage.getBoundingClientRect(), r1 = v => Math.round(v * 10) / 10
-  for (const k of PANES) {
-    if (!state.show[k]) continue
-    const r = $('p-' + k).getBoundingClientRect()
-    state.rects[k] = { x: r1((r.left - sr.left) / sr.width * 100), y: r1((r.top - sr.top) / sr.height * 100), w: r1(r.width / sr.width * 100), h: r1(r.height / sr.height * 100) }
-  }
-}
+// entering Free keeps the panels where Tile had them
 export function setLayout(l) {
-  if (presenting) return
-  if (l === 'free' && state.layout !== 'free') for (const k of PANES) if (state.show[k] && !state.rects[k]) { measureRects(); break }
+  if (l === 'free' && state.layout !== 'free' && state.order.some(k => state.show[k] && !state.rects[k])) {
+    const sr = stage.getBoundingClientRect(), r1 = v => Math.round(v * 10) / 10
+    for (const k of state.order) {
+      if (!state.show[k]) continue
+      const r = paneEl(k).getBoundingClientRect()
+      state.rects[k] = { x: r1((r.left - sr.left) / sr.width * 100), y: r1((r.top - sr.top) / sr.height * 100), w: r1(r.width / sr.width * 100), h: r1(r.height / sr.height * 100) }
+    }
+  }
   set({ layout: l })
 }
-// stack: every shown panel cascades like a pile of windows, the front panel lowest and rightmost
+// every shown panel cascades like a pile of windows, the front panel lowest and rightmost
 export function stackPanes() {
-  if (presenting) return
-  const g = gridLines()   // one square cell is g.cx wide and g.cy tall, in %
+  const g = gridLines()
   state.order.filter(k => state.show[k]).reverse().forEach((k, j) => {
     state.rects[k] = snapRect({ x: g.cx * (1 + j), y: g.top + g.cy * (1 + j), w: 55, h: 60 })
   })
   set({ layout: 'free' })
 }
+command('tile', 't', cycleTile)
+command('layout', 'g', () => setLayout(state.layout === 'free' ? 'tile' : 'free'))
+command('stack', 's', stackPanes)
+
+// ---------- the grid: square cells about 50px, rows counted from the bottom (where the taskbar is) ----------
+let GRID = 30
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v))
-// grid lines, in % of the stage: columns from the left, rows from the bottom (where the taskbar is).
-// The top row may be a partial cell, so the highest line is "top", not 0.
+// in % of the stage; the top row may be a partial cell, so the highest line is "top", not 0
 function gridLines() {
   const cx = 100 / GRID, cy = cx * stage.clientWidth / Math.max(1, stage.clientHeight)
   return { cx, cy, top: 100 - Math.floor(100 / cy + 1e-6) * cy }
@@ -75,26 +87,33 @@ function gridLines() {
 const lineX = (v, g) => clamp(Math.round(v / g.cx) * g.cx, 0, 100)
 const lineY = (v, g) => clamp(100 - Math.round((100 - v) / g.cy) * g.cy, g.top, 100)
 // any rect → every edge on a grid line, inside the stage, at least 3 cells each way
-export function snapRect(r) {
+function snapRect(r) {
   const g = gridLines(), minW = 3 * g.cx, minH = 3 * g.cy
   let L = lineX(r.x, g), R = lineX(r.x + r.w, g), T = lineY(r.y, g), B = lineY(r.y + r.h, g)
   if (R - L < minW) { R = Math.min(100, L + minW); L = R - minW }
   if (B - T < minH) { B = Math.min(100, T + minH); T = B - minH }
   return { x: L, y: T, w: R - L, h: B - T }
 }
+new ResizeObserver(() => {
+  GRID = Math.max(16, Math.round(stage.clientWidth / 50))
+  root.style.setProperty('--cell', stage.clientWidth / GRID + 'px')
+  if (state.layout === 'free' && !document.querySelector('.pane.moving'))
+    for (const p of panes) if (state.rects[p.id]) placePane(paneEl(p.id), state.rects[p.id] = snapRect(state.rects[p.id]))
+}).observe(stage)
 
-for (const k of PANES) for (const dir of ['n', 's', 'e', 'w', 'ne', 'nw', 'se', 'sw']) {
+// ---------- moving: drag by the header, resize from any edge or corner ----------
+for (const p of panes) for (const dir of ['n', 's', 'e', 'w', 'ne', 'nw', 'se', 'sw']) {
   const h = Object.assign(document.createElement('span'), { className: 'rh', title: 'Drag to resize' })
   h.dataset.dir = dir
   h.setAttribute('aria-hidden', 'true')
-  $('p-' + k).append(h)
+  paneEl(p.id).append(h)
 }
 
+// the shown position glides to the goal, so each jump from one grid line to the next is smooth:
+// each frame closes the same share of the remaining distance, time-based so any frame rate feels the same
 const calm = matchMedia('(prefers-reduced-motion: reduce)')
-function springFor(pane, start) {
-  // smooth glide: each frame closes the same share of the remaining distance (fast start, soft stop, never overshoots).
-  // Time-based, so it feels the same at any frame rate; about 0.15 s to settle.
-  const pos = { ...start }, sp = { goal: { ...start }, running: false }
+function springFor(pane, from) {
+  const pos = { ...from }, sp = { goal: { ...from }, running: false }
   let last = 0
   const step = now => {
     const dt = last ? Math.min(50, now - last) : 16; last = now
@@ -113,7 +132,7 @@ function springFor(pane, start) {
 }
 
 stage.addEventListener('pointerdown', e => {
-  if (state.layout !== 'free' || e.button || presenting) return
+  if (state.layout !== 'free' || e.button || ui.presenting) return
   const pane = e.target.closest('.pane'), dir = e.target.closest('.rh')?.dataset.dir || ''
   if (!pane || (!dir && (!e.target.closest('.pane-head') || e.target.closest('button, input')))) return
   e.preventDefault()
@@ -122,9 +141,7 @@ stage.addEventListener('pointerdown', e => {
   pane.classList.add('moving')
   document.body.classList.add('placing')
   pane.setPointerCapture(e.pointerId)
-  // the shown position glides to the goal, so each jump from one grid line to the next is smooth
   const spring = springFor(pane, { ...r0 })
-  // every edge stays on a grid line the whole time; the glide makes the jumps between lines smooth
   const s0 = state.rects[k] = snapRect(r0)
   let lastEv = e
   const place = ev => {
@@ -139,9 +156,7 @@ stage.addEventListener('pointerdown', e => {
     if (dir.includes('w')) L = clamp(lineX(L + dx, g), 0, R - minW)
     if (dir.includes('s')) B = clamp(lineY(B + dy, g), T + minH, 100)
     if (dir.includes('n')) T = clamp(lineY(T + dy, g), g.top, B - minH)
-    const r = { x: L, y: T, w: R - L, h: B - T }
-    state.rects[k] = r
-    spring.goal = r
+    state.rects[k] = spring.goal = { x: L, y: T, w: R - L, h: B - T }
     spring.kick()
   }
   pane.onpointermove = ev => { lastEv = ev; place(ev) }
@@ -149,5 +164,7 @@ stage.addEventListener('pointerdown', e => {
     pane.onpointermove = pane.onpointerup = pane.onpointercancel = null
     pane.classList.remove('moving')
     place(lastEv)
-    document.body.classList.remove('placing'); save() }
+    document.body.classList.remove('placing')
+    save()
+  }
 })

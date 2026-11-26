@@ -1,0 +1,8 @@
+/* notes: free text; Fit shrinks it to fit, whole words only */
+#p-notes .pane-body { display: flex; padding: 0; }
+#notes-text {
+  flex: 1 1 auto; min-width: 0; padding: var(--body-pad); outline: none; overflow: hidden;
+  font-weight: 700; color: var(--strong); line-height: 1.25; white-space: pre-wrap; overflow-wrap: normal;
+}
+#p-notes.fixed #notes-text { overflow: auto; overflow-wrap: anywhere; }
+#notes-text:empty::before { content: attr(data-placeholder); color: var(--muted); font-weight: 400; }

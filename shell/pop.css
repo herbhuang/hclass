@@ -6,7 +6,7 @@
 .pop-title { padding: 0.45rem var(--pad); background: var(--pop-band, var(--band-clock)); color: var(--on-band); font-size: 0.85rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; }
 .pop-form { padding: 0.7rem var(--pad); display: flex; flex-direction: column; gap: 0.55rem; }
 .field { display: grid; grid-template-columns: 7.5rem 1fr; align-items: baseline; gap: 0.8rem; }
-.field-label { color: var(--muted); font-size: 0.85rem; }
+.field-label { color: var(--muted); font-size: 0.85rem; user-select: none; }
 .radios { display: inline-flex; flex-wrap: wrap; row-gap: 0.3em; }
 .radios.stack { flex-direction: column; }
 .radio { display: inline-flex; align-items: center; margin-right: 1em; cursor: pointer; white-space: nowrap; color: var(--strong); }
@@ -14,14 +14,11 @@
 .inline input { width: 7em; }
 .inline.grow { display: flex; }
 .inline.grow input { flex: 1 1 auto; width: auto; min-width: 0; }
-.field-label { user-select: none; }
 .chip[aria-pressed="true"] { border-color: var(--blue); color: var(--blue); }
 .field-note { color: var(--muted); font-size: 0.85rem; }
 .chips { display: flex; flex-wrap: wrap; gap: 0.4rem; }
 .chip { padding: 0.15em 0.6em; border: 1px solid var(--line); color: var(--strong); }
 .chip:hover { background: var(--hover); border-color: var(--line-strong); }
-button:disabled { opacity: 0.45; cursor: default; }
-.hint { color: var(--muted); font-size: 0.8rem; }
 .swatch { display: inline-flex; margin-right: 0.5em; border: 1px solid #0003; }
 .swatch i { display: block; width: 12px; height: 16px; }
 .align-pick { display: flex; align-items: center; gap: 0.8rem; }

@@ -1,0 +1,11 @@
+/* picture: on a white card so QR codes scan on dark palettes too */
+#p-pic .pane-body { display: flex; align-items: center; justify-content: center; }
+#p-pic[data-align="start"] .pane-body { justify-content: flex-start; }
+#p-pic[data-align="end"] .pane-body { justify-content: flex-end; }
+#p-pic[data-valign="top"] .pane-body { align-items: flex-start; }
+#p-pic[data-valign="bottom"] .pane-body { align-items: flex-end; }
+#p-pic.over .pane-body { outline: 4px dashed var(--band); outline-offset: -12px; }
+#pic { object-fit: contain; background: #fff; padding: 2%; box-shadow: var(--float-shadow); }
+#pic.crisp { image-rendering: pixelated; }
+.pic-empty { font-weight: 700; font-size: var(--caption-px, 18px); line-height: 1.6; color: var(--muted); }
+.pic-empty kbd { font: inherit; color: var(--strong); }

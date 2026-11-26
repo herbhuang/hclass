@@ -1,0 +1,15 @@
+/* timer: digits, bar or ring */
+#ring { display: none; width: var(--ring-d, 300px); height: var(--ring-d, 300px); }
+#ring circle { fill: none; stroke-width: 7; }
+#ring .ring-track { stroke: var(--surface); }
+#ring .ring-fill { stroke: var(--band); transition: stroke-dashoffset .25s linear, stroke .3s; }
+.pane[data-display="ring"] #ring { display: block; }
+.pane[data-display="ring"] .caption { margin-top: calc(var(--ring-d, 300px) * 0.04); }
+.track { display: none; height: calc(var(--display-px, 96px) * 0.5); margin-top: calc(var(--display-px, 96px) * 0.15); border: var(--split) solid var(--line-strong); background: var(--surface); }
+.track > div { height: 100%; background: var(--band); transform-origin: left; transition: transform .25s linear, background-color .3s; }
+.pane[data-display="bar"] .track { display: block; }
+.warn #timer { color: var(--band-warn); }
+.done #timer { color: var(--band-done); animation: blink 1s steps(2, start) infinite; }
+@keyframes blink { to { visibility: hidden; } }
+#p-timer.warn { --band: var(--band-warn); }
+#p-timer.done { --band: var(--band-done); }
