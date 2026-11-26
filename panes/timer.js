@@ -109,7 +109,8 @@ export default {
     <button class="link" id="b-go" data-cmd="go" title="Start / pause">Start</button>
     <button class="link" data-cmd="reset" title="Reset">Reset</button>
     <span class="sep" aria-hidden="true"></span>`,
-  body: `<div class="main">
+  body: `<div class="track"><div id="track-fill"></div></div>
+    <div class="main">
       <svg id="ring" viewBox="0 0 100 100" aria-hidden="true">
         <circle class="ring-track" cx="50" cy="50" r="45"/>
         <circle class="ring-fill" id="ring-fill" cx="50" cy="50" r="45" pathLength="1" stroke-dasharray="1" transform="rotate(-90 50 50)"/>
@@ -117,7 +118,6 @@ export default {
       <div class="display" id="timer" role="timer"></div>
     </div>
     <div class="extras">
-      <div class="track"><div id="track-fill"></div></div>
       <div class="caption" id="timer-end"></div>
     </div>`,
 
