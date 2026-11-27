@@ -33,7 +33,7 @@ command('notes', 'n', () => { set({ show: { ...state.show, notes: true } }); $('
 command('clear-notes', null, () => set({ note: '' }))
 
 export default {
-  id: 'notes', name: 'Notes', sized: true, align: 'top start', options: [],
+  id: 'notes', name: 'Notes', sized: true, options: [],
   tools: `<button class="link" data-cmd="clear-notes" title="Erase all notes">Clear</button>`,
   body: `<div id="notes-text" contenteditable="plaintext-only" spellcheck="false" aria-label="Notes" data-placeholder="Click and type notes for the class…"></div>`,
 

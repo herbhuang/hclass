@@ -7,19 +7,19 @@ import timer from './timer.js'
 import pic from './pic.js'
 import notes from './notes.js'
 
-// A panel is { id, name, options, sized, align?, tools?, body, init?, render?, tick?, measure?, fit? }.
+// A panel is { id, name, options, sized, tools?, body, init?, render?, tick?, measure?, fit? }.
 // tick() returns the readout's shape (digits as 0); a new shape refits. Readouts implement measure(box) and are
 // sized together (one shared digit size); other panels size themselves in fit(). This list is the default order.
 export const panes = [clock, timer, pic, notes]
 export const paneEl = k => $('p-' + k)
 
-export const defaultStyle = p => ({ ...Object.fromEntries(p.options.map(([key, , opts]) => [key, opts[0][0]])), size: '', align: p.align ?? 'default' })
+export const defaultStyle = p => ({ ...Object.fromEntries(p.options.map(([key, , opts]) => [key, opts[0][0]])), size: '', align: 'default' })
 
 const ids = panes.map(p => p.id)
 state.style = Object.fromEntries(panes.map(p => {
   const def = defaultStyle(p), old = state.style?.[p.id] || {}
   const s = Object.fromEntries(Object.keys(def).map(key => [key, old[key] ?? def[key]]))
-  if (s.align !== 'default') s.align = migrateAlign(s.align, def.align.split(' ')[0] === 'top' ? 'top' : 'middle') || 'default'
+  if (s.align !== 'default') s.align = migrateAlign(s.align) || 'default'
   if (!validSize(String(s.size))) s.size = ''
   return [p.id, s]
 }))

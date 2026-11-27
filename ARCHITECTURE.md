@@ -33,7 +33,7 @@ main.js  wiring: buttons, keyboard, first draw, the 200 ms tick
 2. **One write path.** Change state, then `set(patch?)` saves and redraws. Draw functions read state; they never save.
 3. **Each feature owns its part of the saved state** and fills in / validates it when it loads: prefs in `store.js`, layout in `layout.js`, timer in `timer.js`, notes and picture in their panels, per-panel style / visibility / order in `panes/index.js`.
 4. **Every user action is a command** (`command(id, key, run, allowedInPresent)`). Buttons use `data-cmd="id"`; their titles get the key hint automatically. In Present only commands marked for it run; pointer edits (drag, paste, drop) check `ui.presenting`, and the tabs, Tile, Free and Style controls are hidden by `shell/present.css`.
-5. **A panel is one module** exporting `{ id, name, sized, options, align?, tools?, body, init?, render?, tick?, measure?, fit? }`. CSS lives next to it.
+5. **A panel is one module** exporting `{ id, name, sized, options, tools?, body, init?, render?, tick?, measure?, fit? }`. CSS lives next to it.
 
 ### Add a panel
 
