@@ -1,4 +1,4 @@
-body.present .rh, body.present .pane-tools { display: none !important; }   /* the taskbar stays in place; it shows only while the cursor moves */
+body.present .rh, body.present .pane-tools, body.present .more { display: none !important; }   /* the taskbar stays in place; it shows only while the cursor moves */
 body.present .stage.free { background-image: none; }
 body.present .stage.free .pane { outline: none !important; }
 body.present .pane-head { cursor: default !important; }
@@ -13,6 +13,6 @@ body.present.clean .stage.free .pane { border: 0; box-shadow: none; }
 .toast.fade { opacity: 0; }
 
 body.idle { cursor: none; }
-body.idle .taskbar, body.idle .pane-tools, body.idle .rh { opacity: 0 !important; }
+body.idle .taskbar, body.idle .pane-tools, body.idle .more, body.idle .rh { opacity: 0 !important; }
 body.idle .stage.free { background-image: none; }
 body.idle .stage.free .pane { outline: none; }

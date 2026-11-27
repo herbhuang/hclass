@@ -32,10 +32,24 @@ for (const p of panes) {
   sec.dataset.pane = p.id
   sec.setAttribute('aria-label', p.name)
   sec.style.setProperty('--pane-band', `var(--band-${p.id})`)
-  sec.innerHTML = `<div class="pane-head">${p.name} <span class="head-sub"></span><div class="pane-tools">${p.tools ?? ''}<button class="link b-style" data-pane="${p.id}">Style</button></div></div><div class="pane-body">${p.body}</div>`
+  sec.innerHTML = `<div class="pane-head">${p.name} <span class="head-sub"></span><div class="pane-tools">${p.tools ?? ''}<button class="link b-style" data-pane="${p.id}">Style</button></div><button class="link more" aria-label="More actions" title="More actions">⋯</button></div><div class="pane-body">${p.body}</div>`
   stage.append(sec)
   p.init?.(sec)
+  sec.querySelector('.more').onclick = () => sec.classList.toggle('menu-open')
+  sec.querySelector('.pane-tools').addEventListener('click', e => { if (e.target.closest('button')) sec.classList.remove('menu-open') })
 }
+addEventListener('pointerdown', e => {
+  for (const sec of stage.querySelectorAll('.pane.menu-open')) if (!sec.querySelector('.pane-head').contains(e.target)) sec.classList.remove('menu-open')
+})
+
+// tools that don't fit in the head fold into the ⋯ menu
+function fitHead(sec) {
+  const head = sec.querySelector('.pane-head')
+  sec.classList.remove('crowded')
+  if (head.scrollWidth > head.clientWidth) sec.classList.add('crowded'); else sec.classList.remove('menu-open')
+}
+const heads = new ResizeObserver(es => es.forEach(e => fitHead(e.target.parentElement)))
+for (const p of panes) heads.observe(paneEl(p.id).querySelector('.pane-head'))
 
 export function drawPanes() {
   for (const p of panes) {
@@ -44,6 +58,7 @@ export function drawPanes() {
     ;[sec.dataset.valign, sec.dataset.align] = alignOf(p.id).split(' ')
     for (const [key] of p.options) sec.dataset[key] = S(p.id)[key]
     p.render?.()
+    fitHead(sec)
   }
 }
 

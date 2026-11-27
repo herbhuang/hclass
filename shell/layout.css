@@ -28,6 +28,15 @@ body:not(.present) .stage:not(.free) { margin-bottom: var(--cell, var(--bar-h));
 .pane-tools .sep { width: 1px; height: 1rem; background: color-mix(in srgb, var(--on-band) 45%, transparent); }
 @container (max-width: 400px) { .pane-tools .sep { display: none; } }
 @container (max-width: 400px) { .head-sub { display: none; } }
+.pane-head .more { display: none; margin-left: auto; padding: 0 0.2rem; color: var(--on-band); font-size: 1.2rem; line-height: 1; text-decoration: none; }
+.pane.crowded .pane-head .more { display: block; }
+.pane.crowded .pane-tools { display: none; }
+.pane.crowded.menu-open .pane-tools {
+  display: flex; flex-direction: column; align-items: stretch; gap: 0; position: absolute; z-index: 6; top: var(--head-h); right: 0;
+  padding: 0.3rem 0; background: var(--band); box-shadow: var(--float-shadow);
+}
+.pane.crowded.menu-open .pane-tools button { padding: 0.35rem var(--pad); text-align: left; }
+.pane.crowded.menu-open .pane-tools .sep { display: none; }
 
 .rh { display: none; position: absolute; z-index: 5; }
 .stage.free .rh { display: block; }
